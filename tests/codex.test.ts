@@ -82,6 +82,7 @@ test('startup diagnostics identify namespace denial without leaking raw command 
   assert.doesNotMatch(codexStartupError(new Error('SECRET arbitrary error')).message, /SECRET/);
   assert.doesNotThrow(() => assertCodexVersion('0.153.4'));
   assert.doesNotThrow(() => assertCodexVersion('0.154.0'));
+  assert.doesNotThrow(() => assertCodexVersion('0.156.1'));
   assert.throws(() => assertCodexVersion('99.0.0'), /not validated/);
 });
 
@@ -129,7 +130,9 @@ test('installed Codex is isolated and offers no source/network/execution tools t
     const namespace = args.slice(0, -4);
     const probe = await promisify(execFile)('bwrap', [...namespace, '/bin/sh', '-c', 'test ! -e "$1" && test ! -e "$2" && test ! -d /home/skylab/.agents && printf isolated', 'probe', sentinel, process.cwd()], { env: { PATH: '/usr/bin:/bin' } });
     assert.equal(probe.stdout, 'isolated');
-    await rpc.request('initialize', { clientInfo: { name: 'interface_task_test', version: '0.0.0' } });
+    const initialized = await rpc.request('initialize', { clientInfo: { name: 'interface_task_test', version: '0.0.0' } });
+    assert.match(initialized.userAgent, /^interface_task_test\/\d+\.\d+\.\d+ /);
+    console.log(`Validated offline isolation: ${initialized.userAgent.split(' ')[0]}`);
     rpc.notify('initialized');
     const started = await rpc.request('thread/start', { cwd: '/tmp/task', ephemeral: true, approvalPolicy: 'never', sandbox: 'read-only', baseInstructions: 'Return a JSON action. No tools.', developerInstructions: '' });
     assert.deepEqual(started.instructionSources, []);

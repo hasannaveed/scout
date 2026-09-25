@@ -17,6 +17,7 @@ export function createAdapter(options: { baseUrl: string }) {
     id: 'my-application',
     async prepare({ task, signal, deferCleanup }: any) {
       signal.throwIfAborted();
+      if (!options.baseUrl) throw new Error('Set the test app URL in project.json before running tasks.');
       // Provision an isolated test account/namespace here. Register cleanup immediately:
       // deferCleanup('test namespace', async () => { ... });
       // Return storageState if this task should start authenticated.

@@ -22,6 +22,8 @@ Functional review notes and UX observations are append-only. Each can refer to a
 
 ## Discovery
 
+The main Discovery screen now provides [repository analysis](repository-analysis.md): local folder selection, a source inventory, multi-pass Codex reasoning, a coverage plan with evidence and clarification questions, and isolated draft-workspace generation. The lightweight scanner below remains in “Quick UI-label discovery for the current project.”
+
 The scanner reads supported UI source files under the project file's directory. The CLI can take a different repository using `--directory`. It extracts static button/heading/label text, file/line references, and SHA-256 fingerprints. It skips symlinks, hidden directories, dependencies, build output, artifacts, and the review frontend. Scanning is bounded to 1,500 files, eight directory levels, 200 KB per file, and 150 candidates.
 
 Candidates are heuristic evidence, not verified capabilities. Review can draft a task, defer, or reject. Repeated scans retain the disposition for unchanged candidate fingerprints. Draft task source references are private catalog fields and are never forwarded to the execution agent. Existing approved tasks are never silently replaced by discovery. Dynamic labels, permissions, state prerequisites, and business rules still require review.

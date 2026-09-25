@@ -74,7 +74,9 @@ test('review UI runs a harness, inspects evidence, appends UX notes, and works o
     await page.locator('#evidence-stage img').waitFor();
     await page.getByRole('button', { name: 'Recording', exact: true }).click();
     await page.locator('#recording').waitFor();
+    const detachedRecording = await page.locator('#recording').elementHandle();
     await page.getByRole('button', { name: 'Screenshots', exact: true }).click();
+    await detachedRecording!.evaluate(video => video.dispatchEvent(new Event('timeupdate')));
     await page.getByRole('button', { name: 'Add note', exact: false }).click();
     await page.getByLabel('Review type').selectOption('ux');
     await page.getByLabel('Observation and reasoning').fill('The save confirmation is visible and easy to identify.');

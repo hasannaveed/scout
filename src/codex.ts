@@ -111,7 +111,7 @@ export async function resolveCodexBinary(executable = 'codex') {
   return resolved;
 }
 
-export const supportedCodexVersions = ['0.153.4', '0.154.0'] as const;
+export const supportedCodexVersions = ['0.153.4', '0.154.0', '0.156.1'] as const;
 export function assertCodexVersion(version: string) {
   if (!(supportedCodexVersions as readonly string[]).includes(version)) {
     throw new Error(`Installed Codex ${version} is not validated by this runner. Supported: ${supportedCodexVersions.join(', ')}. Run the offline isolation tests before adding a version.`);

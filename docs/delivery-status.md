@@ -6,7 +6,7 @@ The requested local-first build uses Codex and the bundled product fixture, as c
 | --- | --- |
 | Project setup | Non-overwriting CLI initializer, reference adapter, settings, preflight |
 | Catalog | Create/edit, strict validation, digest-bound approval, stale-edit rejection, suites, revision log |
-| Discovery | Read-only UI-label scan, optional isolated Codex proposals with source references, suggested goals/checks/roles, persisted review dispositions, source-change notices |
+| Discovery | Local repository onboarding; multi-language source inventory; multi-pass Codex analysis across UI/backend/schemas/authorization/tests; evidence-linked coverage plans, clarification/reanalysis, persisted review, cancellation, exports and separate draft-workspace generation; legacy UI-label scan retained |
 | Execution | Codex and separately labeled fixture harness, worker processes, parallel-safe adapter opt-in, account leases, controlled retries, cancellation, live evidence |
 | Budgets | Action/time limits, reported token usage, token stopping between decisions, optional user-supplied cost rates, setup/verification/cleanup deadlines |
 | Profiles | Chromium viewport, locale, timezone, color scheme, fixed viewport masks |
@@ -31,6 +31,8 @@ Token caps stop before the next browser action after a model response; one model
 Adapters remain trusted code inside bounded child processes. Process-group termination handles ordinary child processes; remote resources or deliberately detached processes may outlive a worker. Interrupted cleanup quarantines its lease and requires inspection. Browser behavior is limited to one Chromium tab and the restricted gateway.
 
 Visual masks cover configured screen rectangles, not automatically detected secrets. Screenshots are masked before persistence and model observation. Raw recordings temporarily exist in a private directory until finalization; they are denied by the review server and exports and removed during dead-owner recovery. Use synthetic test data.
+
+Repository analysis reads bounded source windows and reports omitted files and unresolved requirements. It recommends browser, API, integration, unit, and manual cases; only browser cases become Scout task drafts. Generated adapter scaffolds still require app-specific implementation. It does not guarantee exhaustive understanding of an arbitrary codebase. See [repository analysis](repository-analysis.md).
 
 Source triggers operate while the local review process is running (or via explicit CLI ticks). Discovery and source hashing are bounded; no installation commands or repository scripts run during scans. Video timeline seeks remain approximate.
 

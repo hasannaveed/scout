@@ -10,13 +10,13 @@ import { parseExecution } from './execution.ts';
 import type { ExecutionSettings } from './execution.ts';
 
 export type Project = {
-  version: 1; name: string; catalog: string; adapter: { module: string; options: Record<string, unknown>; parallelSafe?: boolean };
+  version: 1; name: string; catalog: string; sourceRoot?: string; adapter: { module: string; options: Record<string, unknown>; parallelSafe?: boolean };
   execution: ExecutionSettings;
   agent: CodexConfig; maxActions: number; timeoutMs: number; retainVideo: 'all' | 'failures'; artifacts: string;
 };
 export async function loadProject(path: string): Promise<Project> {
   const value = record(JSON.parse(await readFile(path, 'utf8')), 'Project');
-  onlyKeys(value, ['version', 'name', 'catalog', 'adapter', 'agent', 'maxActions', 'timeoutMs', 'retainVideo', 'artifacts', 'execution'], 'Project');
+  onlyKeys(value, ['version', 'name', 'catalog', 'adapter', 'agent', 'maxActions', 'timeoutMs', 'retainVideo', 'artifacts', 'execution', 'sourceRoot'], 'Project');
   if (value.version !== 1) throw new Error('Project version must be 1.');
   const adapter = record(value.adapter, 'Project adapter'); onlyKeys(adapter, ['module', 'options', 'parallelSafe'], 'Project adapter');
   if (adapter.parallelSafe !== undefined && typeof adapter.parallelSafe !== 'boolean') throw new Error('parallelSafe must be boolean.');
@@ -26,6 +26,7 @@ export async function loadProject(path: string): Promise<Project> {
   const base = dirname(resolve(path));
   return { version: 1, name: nonempty(value.name, 'Project name'),
     catalog: resolve(base, nonempty(value.catalog, 'Catalog path')),
+    ...(value.sourceRoot === undefined ? {} : { sourceRoot: resolve(base, nonempty(value.sourceRoot, 'Source root')) }),
     adapter: { module: resolve(base, nonempty(adapter.module, 'Adapter module')), options: adapter.options as Record<string, unknown>, parallelSafe: adapter.parallelSafe as boolean | undefined },
     execution: parseExecution(value.execution),
     agent: parseAgentConfig(value.agent), maxActions: Number(value.maxActions), timeoutMs: Number(value.timeoutMs),

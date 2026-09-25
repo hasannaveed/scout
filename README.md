@@ -50,6 +50,8 @@ npm run cli -- recover --project ./my-project/project.json
 
 `init` requires a new directory and never overwrites an existing project. Its adapter template returns unknown verification until you implement the real app's isolated setup, checks, and cleanup. Do that before approving tasks. Source discovery never executes repository files.
 
+For codebase analysis, open **Discovery** to scan any local repository folder and build a Codex coverage plan across frontend, backend, schemas, permissions, and existing tests. Review citations and questions, then generate a separate workspace with unapproved browser tasks and recommendations for other test types. See [repository analysis](docs/repository-analysis.md) for the workflow, supported source formats, and explicit coverage limits.
+
 See [the review guide](docs/review.md), [adapter guide](docs/adapters.md), and [delivery status](docs/delivery-status.md) for exact behavior and remaining specification work.
 
 ## Open the fixture
@@ -105,7 +107,7 @@ Press Ctrl+C to cancel. A cancellation never passes, and available recordings ar
 
 ## Run an independent Codex agent
 
-The initial adapter supports Linux with `bubblewrap` (`bwrap`), Codex CLI **0.153.4 or 0.154.0**, and existing file-backed Codex authentication. Run `codex login` in your normal environment if needed. This adapter reads authentication without changing your user configuration or persisting task conversations into your Codex history. If authentication needs refreshing and the read-only credential mount prevents it, refresh the login outside the runner.
+The initial adapter supports Linux with `bubblewrap` (`bwrap`), Codex CLI **0.153.4, 0.154.0, or 0.156.1**, and existing file-backed Codex authentication. Run `codex login` in your normal environment if needed. This adapter reads authentication without changing your user configuration or persisting task conversations into your Codex history. If authentication needs refreshing and the read-only credential mount prevents it, refresh the login outside the runner.
 
 ```sh
 npm run cli -- doctor --project fixture/project.json

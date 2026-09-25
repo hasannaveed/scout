@@ -8,6 +8,8 @@ import { runSuite } from './suite.ts';
 import { checkCodexSetup } from './codex.ts';
 import { startReview } from './review.ts';
 import { discover } from './discovery.ts';
+import { scanRepository } from './repository.ts';
+import { analyzeRepository } from './repository-analysis.ts';
 import { initProject } from './init.ts';
 import { recoverInterrupted } from './recovery.ts';
 import { dirname } from 'node:path';
@@ -21,6 +23,7 @@ const usage = `Usage:
   npm run dev
   npm run cli -- review --project <project.json> [--port 4310]
   npm run cli -- init --directory <new-project-directory>
+  npm run cli -- repository scan|analyze --project <project.json> --directory <repository> [--max-files 80] [--focus <text>] [--answers-file <file>] [--output <file>]
   npm run cli -- discover --project <project.json> [--directory <repository>]
   npm run cli -- explore --project <project.json> --scope <id> [--harness]
   npm run cli -- scope show|approve --project <project.json> --scope <id> [--digest <digest>]
@@ -39,6 +42,7 @@ Catalog validation and review do not execute the adapter or start a model.`;
 try {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     scope: { type: 'string' }, harness: { type: 'boolean' }, project: { type: 'string' }, task: { type: 'string' }, suite: { type: 'string' }, digest: { type: 'string' },
+    'max-files': { type: 'string' }, focus: { type: 'string' }, 'answers-file': { type: 'string' }, output: { type: 'string' },
     directory: { type: 'string' }, port: { type: 'string' }, help: { type: 'boolean' },
   } });
   const [command, operation] = positionals;
@@ -91,8 +95,19 @@ try {
       const controller = new AbortController(), cancel = () => controller.abort(); process.once('SIGINT', cancel); process.once('SIGTERM', cancel);
       try { await tickSchedules({ projectPath: resolve(values.project), harnessAvailable: project.adapter.module === fileURLToPath(new URL('../fixture/adapter.ts', import.meta.url)), signal: controller.signal }); console.log('Due local triggers processed.'); }
       finally { process.off('SIGINT', cancel); process.off('SIGTERM', cancel); }
+    } else if (command === 'repository') {
+      if (!['scan', 'analyze'].includes(operation)) throw new Error('Use repository scan or repository analyze.');
+      const controller = new AbortController(), cancel = () => controller.abort();
+      process.once('SIGINT', cancel); process.once('SIGTERM', cancel);
+      try {
+        const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(900000)]);
+        const snapshot = await scanRepository(values.directory ?? project.sourceRoot ?? dirname(resolve(values.project)), signal);
+        const result = operation === 'scan' ? snapshot : await analyzeRepository(snapshot, project.agent, { signal, maxFiles: Number(values['max-files'] ?? 80), focus: values.focus, answers: values['answers-file'] ? await readFile(values['answers-file'], 'utf8') : '', onProgress: p => console.error(`${p.phase}: ${p.detail}`) });
+        if (values.output) { await writeJsonAtomic(resolve(values.output), result); console.log(`Saved ${operation}: ${resolve(values.output)}`); }
+        else console.log(JSON.stringify(result, null, 2));
+      } finally { process.off('SIGINT', cancel); process.off('SIGTERM', cancel); }
     } else if (command === 'discover') {
-      console.log(JSON.stringify({ candidates: await discover(resolve(values.directory ?? dirname(values.project))), note: 'Read-only source candidates. Review and define independent checks before approval.' }, null, 2));
+      console.log(JSON.stringify({ candidates: await discover(resolve(values.directory ?? project.sourceRoot ?? dirname(values.project))), note: 'Read-only source candidates. Review and define independent checks before approval.' }, null, 2));
     } else if (command === 'recover') {
       console.log(JSON.stringify(await recoverInterrupted(project.artifacts), null, 2));
     } else if (command === 'catalog') {

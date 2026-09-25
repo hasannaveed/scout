@@ -10,3 +10,5 @@ Identity: a three-bar Scout mark, consistent outlined navigation icons, and comp
 Harness checks remain distinct from independent agent attempts. The overview leads with the latest execution and unresolved findings; empty states offer direct actions. Catalog approval remains a distinct action after displaying both the public goal and private verification contract.
 
 On narrow screens, navigation scrolls horizontally, catalog/history rows become readable stacked records, and evidence panels stack. Visible keyboard focus, current-page semantics, reduced-motion support, and native modal dialogs preserve access across input methods.
+
+Repository analysis uses the same workbench vocabulary: a folder and scope form, source inventory, and a coverage ledger with expandable preconditions/checks and file/line evidence links. Architecture and open questions have separate views. Progress, previous-plan status, omitted source, and the draft handoff stay visible without suggesting that recommendations have already run.

@@ -25,6 +25,8 @@ import { listLeases, releaseInspectedLease } from './leases.ts';
 import { retentionPreview, deleteReviewedEvidence } from './retention.ts';
 import type { RetentionEntry } from './retention.ts';
 import { createClip } from './media.ts';
+import { createRepositoryReview } from './repository-review.ts';
+import type { analyzeRepository } from './repository-analysis.ts';
 import type { ScriptedDriver } from './runner.ts';
 
 const webRoot = fileURLToPath(new URL('../review/', import.meta.url));
@@ -57,11 +59,12 @@ async function file(request: IncomingMessage, response: ServerResponse, path: st
   stream.on('error', () => response.destroy()); response.on('close', () => stream.destroy()); stream.pipe(response);
 }
 
-export async function startReview(options: { projectPath: string; port?: number; driverFactory?: () => ScriptedDriver }) {
+export async function startReview(options: { projectPath: string; port?: number; driverFactory?: () => ScriptedDriver; repositoryAnalyzer?: typeof analyzeRepository }) {
   const projectPath = resolve(options.projectPath);
   const initial = await loadProject(projectPath);
   await mkdir(initial.artifacts, { recursive: true });
   const meta = join(initial.artifacts, '.review'); await mkdir(meta, { recursive: true });
+  const repository = await createRepositoryReview(meta, initial.sourceRoot ?? dirname(projectPath), options.repositoryAnalyzer);
   const scopesPath = join(dirname(projectPath), 'scopes.json'), schedulesPath = join(meta, 'schedules.json');
   let schedulerBusy = false, shuttingDown = false, schedulerController: AbortController | undefined;
   const token = randomBytes(32).toString('hex');
@@ -102,7 +105,7 @@ export async function startReview(options: { projectPath: string; port?: number;
       if (request.method === 'GET' && url.pathname === '/api/state') {
         const catalog = await loadCatalog(project.catalog);
         const data = await history(project.artifacts);
-        const impact = await sourceImpact(catalog, dirname(projectPath));
+        const impact = await sourceImpact(catalog, project.sourceRoot ?? dirname(projectPath));
         const tasks = catalog.tasks.map(task => { let executable = true; try { assertApproved(task); } catch { executable = false; }
           return { ...task, digest: taskDigest(task), executable }; });
         const progress: unknown[] = [];
@@ -123,7 +126,14 @@ export async function startReview(options: { projectPath: string; port?: number;
         const scopes = (await loadScopes(scopesPath)).map(scope => { let error; try { resolveScope(scope, catalog); } catch (e) { error = (e as Error).message; } return { ...scope, digest: scopeDigest(scope), executable: !error, error }; });
         send(response, 200, { token, project, scopes, schedules: await readSchedules(schedulesPath), leases: await listLeases(join(project.artifacts, '.leases')), sourceImpact: impact, catalog: { ...catalog, tasks }, ...data, attempts, annotations: await annotations(), automatedUX: data.attempts.flatMap(a => analyzeUX(a.result).map(f => ({ ...f, attemptId: a.result.attemptId, key: a.key }))),
           active: active ? { id: active.id, startedAt: active.startedAt, selection: active.selection, cancelling: active.controller.signal.aborted } : null,
-          progress, lastJob, discovery: (await readJson(join(meta, 'discovery.json')))?.candidates ?? [], harnessAvailable: Boolean(options.driverFactory), warnings: data.warnings }); return;
+          progress, lastJob, repository: repository.state(), discovery: (await readJson(join(meta, 'discovery.json')))?.candidates ?? [], harnessAvailable: Boolean(options.driverFactory), warnings: data.warnings }); return;
+      }
+      if (request.method === 'GET' && url.pathname === '/api/repository/source') {
+        send(response, 200, await repository.source(url.searchParams.get('id') ?? '', Number(url.searchParams.get('line') ?? 1))); return;
+      }
+      if (request.method === 'GET' && url.pathname === '/api/repository/export') {
+        response.setHeader('Content-Disposition', 'attachment; filename="scout-coverage-plan.json"');
+        send(response, 200, repository.export()); return;
       }
       if (request.method === 'GET' && url.pathname === '/api/attempt') {
         const key = url.searchParams.get('key') ?? '';
@@ -161,7 +171,17 @@ export async function startReview(options: { projectPath: string; port?: number;
         active.controller.abort(new Error('Cancelled from review application.')); send(response, 200, { ok: true }); return;
       }
       await exclusive(async () => {
-        if (url.pathname === '/api/retention/preview') {
+        if (url.pathname === '/api/repository/scan') {
+          send(response, 200, await repository.scan(value.directory));
+        } else if (url.pathname === '/api/repository/analyze') {
+          send(response, 202, await repository.start(value, project.agent));
+        } else if (url.pathname === '/api/repository/cancel') {
+          send(response, 200, repository.cancel());
+        } else if (url.pathname === '/api/repository/review') {
+          send(response, 200, await repository.review(value));
+        } else if (url.pathname === '/api/repository/workspace') {
+          send(response, 201, await repository.workspace(value, project.agent));
+        } else if (url.pathname === '/api/retention/preview') {
           if (active || schedulerBusy) throw new HttpError(409, 'Wait for active work to finish.');
           const entries = await retentionPreview(project.artifacts, Number(value.days), value.passingOnly !== false);
           deletionPreview = { token: randomUUID(), entries, at: Date.now() }; send(response, 200, deletionPreview);
@@ -281,7 +301,7 @@ export async function startReview(options: { projectPath: string; port?: number;
           send(response, 200, { checks, note: 'App availability, account access, and fixture setup are checked when a task starts.' });
         } else if (url.pathname === '/api/discover') {
           const previous = (await readJson(join(meta, 'discovery.json')))?.candidates ?? [];
-          const proposed = value.mode === 'model' ? await modelDiscovery(dirname(projectPath), project.agent, AbortSignal.timeout(project.timeoutMs)) : { candidates: await discover(dirname(projectPath)) };
+          const proposed = value.mode === 'model' ? await modelDiscovery(project.sourceRoot ?? dirname(projectPath), project.agent, AbortSignal.timeout(project.timeoutMs)) : { candidates: await discover(project.sourceRoot ?? dirname(projectPath)) };
           const candidates = proposed.candidates.map(candidate => {
             const old = previous.find((item: any) => item.id === candidate.id && item.fingerprint === candidate.fingerprint);
             return { ...candidate, disposition: old?.disposition ?? 'pending', taskId: old?.taskId };
@@ -332,6 +352,7 @@ export async function startReview(options: { projectPath: string; port?: number;
   let schedulerDone: Promise<unknown> | undefined;
   return { url: origin, close: async () => {
     shuttingDown = true; clearInterval(timer); schedulerController?.abort();
+    await repository.close();
     if (active) { active.controller.abort(new Error('Review server shutting down.')); await active.done; }
     await schedulerDone;
     await new Promise<void>((done, reject) => { server.close(error => error ? reject(error) : done()); server.closeAllConnections(); });
