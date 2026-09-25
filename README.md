@@ -1,4 +1,4 @@
-# Interface — local task testing workspace
+# Scout — local task testing workspace
 
 Tests whether a website goal can be completed through its interface. The full design is in [SPEC.md](SPEC.md).
 

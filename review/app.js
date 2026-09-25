@@ -170,7 +170,7 @@ async function render() {
   page = route;
   const names = { overview: 'Overview', catalog: 'Task catalog', task: 'Task detail', runs: 'Runs & history', attempt: 'Attempt evidence', findings: 'Findings', discovery: 'Discovery', settings: 'Project settings', exploration: 'Exploration', automation: 'Local automation', compare: 'Compare attempts' };
   $('#page-name').textContent = names[route] ?? 'Overview';
-  document.title = `${names[route] ?? 'Overview'} — Interface`;
+  document.title = `${names[route] ?? 'Overview'} — Scout`;
   document.querySelectorAll('[data-nav]').forEach(link => { link.classList.remove('active'); link.removeAttribute('aria-current'); });
   $(`[data-nav="${({ task: 'catalog', attempt: 'runs', compare: 'runs' })[route] ?? route}"]`)?.classList.add('active');
   $('[data-nav].active')?.setAttribute('aria-current', 'page');
