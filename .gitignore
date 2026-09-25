@@ -9,8 +9,8 @@ graphify-out/
 # Reproducible video caches and temporary render state.
 .thumbnails/
 .waveform-cache/
-.hyperframes/frame-packets/
-.media/preferences.json
+**/.hyperframes/frame-packets/
+**/.media/preferences.json
 videos/*/renders/work-*/
 *.log
 .DS_Store
