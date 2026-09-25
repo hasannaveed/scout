@@ -2,9 +2,11 @@
 
 Interface is a local workbench for developers answering one question: did a user complete the reviewed goal, and what evidence supports the result?
 
-Palette: ink #203047, slate #66758a, canvas #f3f6fb, white #ffffff, cobalt #315beb, teal #168273. Functional failures use #be4255.
-Typography: restrained Trebuchet MS display headings, system sans-serif body, monospace for IDs and timing. No external font requests.
-Layout: persistent 224px navigation, compact project header, generous content column; evidence detail splits a large screenshot/video stage from a scrollable chronological rail. Mobile navigation becomes horizontal and the evidence panels stack.
-Signature: a segmented outcome strip shows every actual attempt in order, with links to its evidence. No invented metrics or seeded results.
+Palette: graphite #252b28, muted gray #69716c, canvas #fcfcfb, white #ffffff, and restrained forest green #3e624f. Failures use #b34b44. Thin borders and small radii distinguish related evidence without turning every number into a separate card.
+Typography: bundled IBM Plex Sans for interface text and IBM Plex Mono for identifiers and timing. Fonts are served locally with their SIL Open Font License; the interface makes no external font requests.
+Layout: grouped 232px navigation, compact project header, and aligned content columns. The overview pairs a task-by-task execution ledger with a review queue and an actual captured screenshot. Repeated findings are grouped by task, kind, and reason, with occurrence counts and a link to the recorded evidence. Evidence detail gives the screenshot/video stage most of the space alongside a chronological activity rail.
+Identity: a three-bar Interface mark, consistent outlined navigation icons, and compact status labels. Execution evidence provides the visual interest. No invented metrics or seeded results.
 
-The initial dashboard concept overemphasized aggregate pass rates. Revised: separate harness checks from independent agent attempts, put the most recent execution and unresolved findings first, and show empty states with direct actions. Catalog approval is a distinct action after displaying both the public goal and private verification contract.
+Harness checks remain distinct from independent agent attempts. The overview leads with the latest execution and unresolved findings; empty states offer direct actions. Catalog approval remains a distinct action after displaying both the public goal and private verification contract.
+
+On narrow screens, navigation scrolls horizontally, catalog/history rows become readable stacked records, and evidence panels stack. Visible keyboard focus, current-page semantics, reduced-motion support, and native modal dialogs preserve access across input methods.

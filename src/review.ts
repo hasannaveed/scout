@@ -28,7 +28,7 @@ import { createClip } from './media.ts';
 import type { ScriptedDriver } from './runner.ts';
 
 const webRoot = fileURLToPath(new URL('../review/', import.meta.url));
-const mime: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webm': 'video/webm', '.json': 'application/json', '.jsonl': 'text/plain' };
+const mime: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.ttf': 'font/ttf', '.png': 'image/png', '.webm': 'video/webm', '.json': 'application/json', '.jsonl': 'text/plain' };
 class HttpError extends Error { status: number; constructor(status: number, message: string) { super(message); this.status = status; } }
 async function body(request: IncomingMessage) {
   let data = '';
@@ -86,7 +86,7 @@ export async function startReview(options: { projectPath: string; port?: number;
       const url = new URL(request.url ?? '/', origin);
       if (request.headers.origin && request.headers.origin !== origin) throw new HttpError(403, 'Cross-origin access is not allowed.');
       if (!['GET', 'HEAD'].includes(request.method ?? '') && request.headers['x-review-token'] !== token) throw new HttpError(403, 'Refresh the review application before making changes.');
-      if (request.method === 'GET' && ['/', '/app.js', '/style.css'].includes(url.pathname)) {
+      if (request.method === 'GET' && ['/', '/app.js', '/style.css', '/fonts/plex-sans-400.ttf', '/fonts/plex-sans-500.ttf', '/fonts/plex-sans-600.ttf', '/fonts/plex-sans-700.ttf', '/fonts/plex-mono-400.ttf'].includes(url.pathname)) {
         await file(request, response, join(webRoot, url.pathname === '/' ? 'index.html' : url.pathname.slice(1))); return;
       }
       if (request.method === 'GET' && url.pathname === '/favicon.ico') { response.writeHead(204).end(); return; }
