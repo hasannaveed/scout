@@ -1,0 +1,33 @@
+<template>
+<style>
+@font-face{font-family:Inter;src:url('assets/fonts/Inter-Regular.woff2') format('woff2');font-weight:400 600;font-style:normal;font-display:block}
+@font-face{font-family:Inter;src:url('assets/fonts/Inter-Bold.woff2') format('woff2');font-weight:700 900;font-style:normal;font-display:block}
+*{box-sizing:border-box}#root{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;container-type:size;font-family:Inter,sans-serif;color:#203047}
+.f-02-define-ground{position:absolute;inset:0;background:#fff}
+.f-02-define-panel{position:absolute;border:1.5px solid rgba(49,91,235,.2);border-radius:14px;overflow:hidden;background:#fff}
+.f-02-define-panel img{display:block}
+.f-02-define-hero{position:absolute;font-size:5.3cqw;font-weight:700;line-height:1.04;letter-spacing:-.045em}
+.f-02-define-title{position:absolute;left:5cqw;top:12cqh;font-size:4.2cqw;font-weight:700;line-height:1.08;letter-spacing:-.035em}
+.f-02-define-eyebrow{position:absolute;left:5cqw;top:6cqh;font-size:1.15cqw;font-weight:700;color:#315beb;letter-spacing:.12em}
+.f-02-define-note{position:absolute;font-size:1.85cqw;line-height:1.45;color:#168273}
+.f-02-define-side{position:absolute;font-size:3.1cqw;font-weight:700;line-height:1.2;letter-spacing:-.025em}
+.f-02-define-side span{font-size:1.8cqw;font-weight:400;line-height:1.5;color:#168273;letter-spacing:0}
+.f-02-define-pill{position:absolute;background:rgba(49,91,235,.08);border-radius:100px;padding:.6cqw 1.2cqw;font-size:1.15cqw;line-height:1.4;font-weight:700;color:#315beb;letter-spacing:.025em}
+.f-02-define-cta{position:absolute;background:#315beb;color:#fff;border-radius:100px;padding:1.3cqw;text-align:center;font-size:1.6cqw;font-weight:700}
+</style>
+<div data-hf-id="hf-g8fk" id="root" data-composition-id="02-define" data-width="1920" data-height="1080" data-duration="8.041">
+<div data-hf-id="hf-nibb" id="f-02-define-ground" class="clip f-02-define-ground" data-start="0" data-duration="8.041" data-track-index="0"></div>
+<div data-hf-id="hf-o3zi" class="f-02-define-eyebrow">01 / DEFINE</div><div data-hf-id="hf-7wmc" id="f-02-define-title" class="f-02-define-title">Define the outcome.</div><div data-hf-id="hf-zjd8" id="f-02-define-goal" class="f-02-define-panel" style="left:17.5cqw;top:27cqh;width:65cqw;height:53cqh"><img data-hf-id="hf-ci3w" id="f-02-define-goal-image" src="assets/goal.png" style="width:100%;height:auto" alt="Actual Interface goal"></div><div data-hf-id="hf-qrhq" id="f-02-define-checks" class="f-02-define-panel" style="left:17.5cqw;top:27cqh;width:65cqw;height:53cqh"><img data-hf-id="hf-fa4m" id="f-02-define-checks-image" src="assets/checks.png" style="width:100%;height:auto" alt="Actual Interface checks"></div><div data-hf-id="hf-ktle" id="f-02-define-caption-a" class="f-02-define-pill" style="left:17.5cqw;top:81cqh">APPROVED GOAL + SUPPLIED DATA</div><div data-hf-id="hf-ajrd" id="f-02-define-caption-b" class="f-02-define-pill" style="left:17.5cqw;top:81cqh">PRIVATE, INDEPENDENT SUCCESS CHECKS</div>
+</div>
+<script>
+window.__timelines=window.__timelines||{};const tl=gsap.timeline({paused:true});
+tl.fromTo('#f-02-define-goal',{opacity:0,y:30},{opacity:1,y:0,duration:.65,ease:'power3.out'},0.1);
+tl.fromTo('#f-02-define-caption-a',{opacity:0,y:30},{opacity:1,y:0,duration:.65,ease:'power3.out'},0.8);
+tl.to('#f-02-define-goal',{opacity:0,duration:.2},2.95);
+tl.to('#f-02-define-caption-a',{opacity:0,duration:.2},2.95);
+tl.fromTo('#f-02-define-checks',{opacity:0,y:30},{opacity:1,y:0,duration:.65,ease:'power3.out'},3.16);
+tl.fromTo('#f-02-define-caption-b',{opacity:0,y:30},{opacity:1,y:0,duration:.65,ease:'power3.out'},4);
+tl.fromTo('#f-02-define-title',{opacity:0,y:18},{opacity:1,y:0,duration:.65,ease:'power3.out'},0.03);
+window.__timelines['02-define']=tl;
+</script>
+</template>

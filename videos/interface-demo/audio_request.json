@@ -1,0 +1,38 @@
+{
+  "provider": "kokoro",
+  "speed": 1,
+  "lines": [
+    {
+      "id": "01",
+      "text": "Interface turns a user goal into a browser test, with evidence you can inspect."
+    },
+    {
+      "id": "02",
+      "text": "Start with an approved goal and test data. Keep the success checks private, so the agent cannot simply claim a pass."
+    },
+    {
+      "id": "03",
+      "text": "Run Codex with action and time limits. Here, a scripted fixture demonstrates the product creation flow."
+    },
+    {
+      "id": "04",
+      "text": "Replay screenshots and browser video. Follow the event timeline, inspect independent checks, and export a report or a focused clip."
+    },
+    {
+      "id": "05",
+      "text": "Explore approved boundaries: validation, cancellation, duplicate submissions, and persistence. This fixture report shows all eight cases attempted, with nothing omitted."
+    },
+    {
+      "id": "06",
+      "text": "Set browser profiles, budgets, and retries. Schedule recurring checks or watch source changes, then compare results over time."
+    },
+    {
+      "id": "07",
+      "text": "Interface. Local execution, clear outcomes, and evidence your team can review."
+    }
+  ],
+  "bgm": {
+    "mode": "none"
+  },
+  "voice": "af_heart"
+}

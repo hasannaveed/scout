@@ -1,0 +1,265 @@
+{
+  "typography": [
+    {
+      "role": "display",
+      "fontFamily": "Trebuchet MS",
+      "fontSize": "29px",
+      "fontWeight": "700",
+      "lineHeight": "34.8px",
+      "letterSpacing": "-1px",
+      "color": "#203047",
+      "sampleText": "Workspace overview"
+    },
+    {
+      "role": "link",
+      "fontFamily": "Inter",
+      "fontSize": "24px",
+      "fontWeight": "750",
+      "lineHeight": "normal",
+      "letterSpacing": "-1px",
+      "color": "#203047",
+      "sampleText": "i•interfaceLOCAL"
+    },
+    {
+      "role": "heading",
+      "fontFamily": "Trebuchet MS",
+      "fontSize": "21px",
+      "fontWeight": "700",
+      "lineHeight": "normal",
+      "letterSpacing": "-0.2px",
+      "color": "#203047",
+      "sampleText": "calibration"
+    },
+    {
+      "role": "heading-2",
+      "fontFamily": "Trebuchet MS",
+      "fontSize": "17px",
+      "fontWeight": "700",
+      "lineHeight": "normal",
+      "letterSpacing": "-0.35px",
+      "color": "#203047",
+      "sampleText": "Latest run"
+    },
+    {
+      "role": "body",
+      "fontFamily": "Inter",
+      "fontSize": "12px",
+      "fontWeight": "400",
+      "lineHeight": "20.4px",
+      "letterSpacing": "normal",
+      "color": "#66758A",
+      "sampleText": "A clear view of what works, what failed, and what needs a cl"
+    },
+    {
+      "role": "body-small",
+      "fontFamily": "Inter",
+      "fontSize": "10px",
+      "fontWeight": "400",
+      "lineHeight": "normal",
+      "letterSpacing": "normal",
+      "color": "#66758A",
+      "sampleText": "Testing workspace"
+    },
+    {
+      "role": "label",
+      "fontFamily": "Inter",
+      "fontSize": "10px",
+      "fontWeight": "650",
+      "lineHeight": "normal",
+      "letterSpacing": "1.2px",
+      "color": "#8A97AA",
+      "sampleText": "WORKSPACE"
+    }
+  ],
+  "spacing": {
+    "observed": [
+      3,
+      5,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      17,
+      18,
+      20,
+      21,
+      22,
+      24,
+      30
+    ],
+    "baseUnit": 4
+  },
+  "radius": [
+    "5px",
+    "7px"
+  ],
+  "shadows": [
+    {
+      "value": "rgba(49, 91, 235, 0.08) 0px 3px 5px 0px",
+      "count": 1
+    }
+  ],
+  "buttons": [
+    {
+      "label": "＋ New run",
+      "background": "#315BEB",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#FFFFFF",
+      "padding": "8px 12px",
+      "borderRadius": "7px",
+      "border": "1px solid rgb(49, 91, 235)",
+      "boxShadow": "rgba(49, 91, 235, 0.08) 0px 3px 5px 0px",
+      "fontSize": "13px",
+      "fontWeight": "600",
+      "height": "36.1875px"
+    },
+    {
+      "label": "View catalog →",
+      "background": "#FFFFFF",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#203047",
+      "padding": "10px 15px",
+      "borderRadius": "7px",
+      "border": "1px solid rgb(227, 233, 242)",
+      "boxShadow": "none",
+      "fontSize": "13px",
+      "fontWeight": "600",
+      "height": "40.1875px"
+    },
+    {
+      "label": "All runs →",
+      "background": "transparent",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#315BEB",
+      "padding": "3px 0px",
+      "borderRadius": "0px",
+      "border": "0px none rgb(49, 91, 235)",
+      "boxShadow": "none",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "height": "22px"
+    }
+  ],
+  "cards": [
+    {
+      "label": "card",
+      "background": "#FFFFFF",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#203047",
+      "padding": "0px",
+      "borderRadius": "12px",
+      "border": "1px solid rgb(227, 233, 242)",
+      "boxShadow": "none",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "height": "331.891px"
+    },
+    {
+      "label": "card",
+      "background": "transparent",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#203047",
+      "padding": "24px",
+      "borderRadius": "0px",
+      "border": "0px none rgb(32, 48, 71)",
+      "boxShadow": "none",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "height": "150.688px"
+    }
+  ],
+  "nav": {
+    "label": "navigation",
+    "background": "transparent",
+    "backgroundImage": "",
+    "backdropFilter": "",
+    "color": "#203047",
+    "padding": "0px",
+    "borderRadius": "0px",
+    "border": "0px none rgb(32, 48, 71)",
+    "boxShadow": "none",
+    "fontSize": "14px",
+    "fontWeight": "400",
+    "height": "307px"
+  },
+  "chips": [
+    {
+      "label": "completed",
+      "background": "#F0F3F8",
+      "color": "#65758B",
+      "padding": "4px 8px",
+      "borderRadius": "5px",
+      "border": "0px none rgb(101, 117, 139)",
+      "boxShadow": "none",
+      "fontSize": "10px",
+      "fontWeight": "600",
+      "height": "20.5px"
+    },
+    {
+      "label": "pass",
+      "background": "#EAF6F1",
+      "color": "#168273",
+      "padding": "4px 8px",
+      "borderRadius": "5px",
+      "border": "0px none rgb(22, 130, 115)",
+      "boxShadow": "none",
+      "fontSize": "10px",
+      "fontWeight": "600",
+      "height": "20.5px"
+    },
+    {
+      "label": "application",
+      "background": "#FCEDEF",
+      "color": "#B34052",
+      "padding": "4px 8px",
+      "borderRadius": "5px",
+      "border": "0px none rgb(179, 64, 82)",
+      "boxShadow": "none",
+      "fontSize": "10px",
+      "fontWeight": "600",
+      "height": "20.5px"
+    },
+    {
+      "label": "unresolved",
+      "background": "#FFF5E3",
+      "color": "#9B6A16",
+      "padding": "4px 8px",
+      "borderRadius": "5px",
+      "border": "0px none rgb(155, 106, 22)",
+      "boxShadow": "none",
+      "fontSize": "10px",
+      "fontWeight": "600",
+      "height": "20.5px"
+    }
+  ],
+  "statCells": [
+    {
+      "background": "#FFFFFF",
+      "borderRadius": "12px",
+      "border": "1px solid rgb(227, 233, 242)",
+      "boxShadow": "none",
+      "numberFontSize": "30px",
+      "numberFontWeight": "600",
+      "numberColor": "#203047"
+    },
+    {
+      "background": "transparent",
+      "borderRadius": "0px",
+      "border": "0px none rgb(32, 48, 71)",
+      "boxShadow": "none",
+      "numberFontSize": "30px",
+      "numberFontWeight": "600",
+      "numberColor": "#203047"
+    }
+  ],
+  "tabs": [],
+  "backgrounds": [],
+  "glass": []
+}

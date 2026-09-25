@@ -1,0 +1,31 @@
+<template>
+<style>
+@font-face{font-family:Inter;src:url('assets/fonts/Inter-Regular.woff2') format('woff2');font-weight:400 600;font-style:normal;font-display:block}
+@font-face{font-family:Inter;src:url('assets/fonts/Inter-Bold.woff2') format('woff2');font-weight:700 900;font-style:normal;font-display:block}
+*{box-sizing:border-box}#root{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;container-type:size;font-family:Inter,sans-serif;color:#203047}
+.f-01-promise-ground{position:absolute;inset:0;background:#fff}
+.f-01-promise-panel{position:absolute;border:1.5px solid rgba(49,91,235,.2);border-radius:14px;overflow:hidden;background:#fff}
+.f-01-promise-panel img{display:block}
+.f-01-promise-hero{position:absolute;font-size:5.3cqw;font-weight:700;line-height:1.04;letter-spacing:-.045em}
+.f-01-promise-title{position:absolute;left:5cqw;top:12cqh;font-size:4.2cqw;font-weight:700;line-height:1.08;letter-spacing:-.035em}
+.f-01-promise-eyebrow{position:absolute;left:5cqw;top:6cqh;font-size:1.15cqw;font-weight:700;color:#315beb;letter-spacing:.12em}
+.f-01-promise-note{position:absolute;font-size:1.85cqw;line-height:1.45;color:#168273}
+.f-01-promise-side{position:absolute;font-size:3.1cqw;font-weight:700;line-height:1.2;letter-spacing:-.025em}
+.f-01-promise-side span{font-size:1.8cqw;font-weight:400;line-height:1.5;color:#168273;letter-spacing:0}
+.f-01-promise-pill{position:absolute;background:rgba(49,91,235,.08);border-radius:100px;padding:.6cqw 1.2cqw;font-size:1.15cqw;line-height:1.4;font-weight:700;color:#315beb;letter-spacing:.025em}
+.f-01-promise-cta{position:absolute;background:#315beb;color:#fff;border-radius:100px;padding:1.3cqw;text-align:center;font-size:1.6cqw;font-weight:700}
+</style>
+<div data-hf-id="hf-qawk" id="root" data-composition-id="01-promise" data-width="1920" data-height="1080" data-duration="5.971">
+<div data-hf-id="hf-97u2" id="f-01-promise-ground" class="clip f-01-promise-ground" data-start="0" data-duration="5.971" data-track-index="0"></div>
+<img data-hf-id="hf-yuiq" id="f-01-promise-brand" src="assets/brand.png" style="position:absolute;left:5cqw;top:5cqh;width:15cqw;height:auto" alt="Actual Interface brand"><div data-hf-id="hf-ec2k" id="f-01-promise-question" class="f-01-promise-hero" style="left:5cqw;top:25cqh;width:44cqw">Can users finish<br data-hf-id="hf-x5px">the job?</div><div data-hf-id="hf-9ay1" id="f-01-promise-sub" class="f-01-promise-note" style="left:5cqw;top:58cqh;width:36cqw">Browser testing.<br data-hf-id="hf-rsrt">Evidence you can inspect.</div><div data-hf-id="hf-jm2o" id="f-01-promise-catalog" class="f-01-promise-panel" style="left:51cqw;top:17cqh;width:44cqw;height:63cqh"><img data-hf-id="hf-jy9e" id="f-01-promise-catalog-image" data-layout-allow-overflow="true" src="assets/catalog.png" style="width:100%;height:auto" alt="Actual Interface catalog"></div><div data-hf-id="hf-zo78" id="f-01-promise-tag" class="f-01-promise-pill" style="left:5cqw;top:75cqh">LOCAL WORKSPACE / CODEX</div>
+</div>
+<script>
+window.__timelines=window.__timelines||{};const tl=gsap.timeline({paused:true});
+tl.fromTo('#f-01-promise-question',{opacity:0,y:30},{opacity:1,y:0,duration:.65,ease:'power3.out'},0.1);
+tl.fromTo('#f-01-promise-catalog',{opacity:0,y:30},{opacity:1,y:0,duration:.65,ease:'power3.out'},1.4);
+tl.fromTo('#f-01-promise-sub',{opacity:0,y:30},{opacity:1,y:0,duration:.65,ease:'power3.out'},3.4);
+tl.fromTo('#f-01-promise-tag',{opacity:0,y:30},{opacity:1,y:0,duration:.65,ease:'power3.out'},4.7);
+tl.fromTo('#f-01-promise-catalog-image',{y:0},{y:-75,duration:1.1,ease:'power2.inOut'},3.5);
+window.__timelines['01-promise']=tl;
+</script>
+</template>

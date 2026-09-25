@@ -1,0 +1,13 @@
+{"id":"image_001","type":"image","path":"assets/automation.png","source":"existing","description":"automation","provenance":{"provider":"local","adopted":true}}
+{"id":"image_002","type":"image","path":"assets/brand.png","source":"existing","description":"brand","provenance":{"provider":"local","adopted":true}}
+{"id":"image_003","type":"image","path":"assets/catalog.png","source":"existing","description":"catalog","provenance":{"provider":"local","adopted":true}}
+{"id":"image_004","type":"image","path":"assets/checks.png","source":"existing","description":"checks","provenance":{"provider":"local","adopted":true}}
+{"id":"image_005","type":"image","path":"assets/exploration.png","source":"existing","description":"exploration","provenance":{"provider":"local","adopted":true}}
+{"id":"video_001","type":"video","path":"assets/fixture-flow.webm","source":"existing","description":"fixture flow","provenance":{"provider":"local","adopted":true}}
+{"id":"image_006","type":"image","path":"assets/verified.png","source":"existing","description":"verified","provenance":{"provider":"local","adopted":true}}
+{"id":"image_007","type":"image","path":"assets/budgets.png","source":"existing","description":"budgets","provenance":{"provider":"local","adopted":true}}
+{"id":"image_008","type":"image","path":"assets/evidence.png","source":"existing","description":"evidence","provenance":{"provider":"local","adopted":true}}
+{"id":"image_009","type":"image","path":"assets/goal.png","source":"existing","description":"goal","provenance":{"provider":"local","adopted":true}}
+{"id":"image_010","type":"image","path":"assets/profiles.png","source":"existing","description":"profiles","provenance":{"provider":"local","adopted":true}}
+{"id":"image_011","type":"image","path":"assets/run-dialog.png","source":"existing","description":"run dialog","provenance":{"provider":"local","adopted":true}}
+{"id":"image_012","type":"image","path":"assets/scope.png","source":"existing","description":"scope","provenance":{"provider":"local","adopted":true}}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "Product catalog fixture",
+  "catalog": "./catalog.json",
+  "adapter": {
+    "module": "./adapter.ts",
+    "options": {},
+    "parallelSafe": true
+  },
+  "agent": {
+    "provider": "codex",
+    "reasoningEffort": "low"
+  },
+  "maxActions": 20,
+  "timeoutMs": 180000,
+  "retainVideo": "all",
+  "artifacts": "../artifacts"
+}

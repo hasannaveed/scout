@@ -1,0 +1,44 @@
+[
+  {
+    "frame": 1,
+    "start": 0,
+    "duration": 5.971,
+    "voicePad": 0.18
+  },
+  {
+    "frame": 2,
+    "start": 5.971,
+    "duration": 8.041,
+    "voicePad": 0.18
+  },
+  {
+    "frame": 3,
+    "start": 14.012,
+    "duration": 7.977,
+    "voicePad": 0.18
+  },
+  {
+    "frame": 4,
+    "start": 21.989,
+    "duration": 9.747,
+    "voicePad": 0.18
+  },
+  {
+    "frame": 5,
+    "start": 31.736,
+    "duration": 12.457,
+    "voicePad": 0.18
+  },
+  {
+    "frame": 6,
+    "start": 44.193,
+    "duration": 9.577,
+    "voicePad": 0.18
+  },
+  {
+    "frame": 7,
+    "start": 53.77,
+    "duration": 6.23,
+    "voicePad": 0.18
+  }
+]

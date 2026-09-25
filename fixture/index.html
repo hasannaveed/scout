@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Stockroom — Products</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="masthead"><a href="/" class="brand">Stockroom<span>Catalog manager</span></a><span class="workspace">Your workspace</span></header>
+  <main>
+    <div class="heading"><div><p class="eyebrow">Catalog</p><h1>Products</h1><p>Manage the products in your catalog.</p></div><div class="create-area"><!-- CREATE --><!-- OVERLAY --></div></div>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <div class="catalog-tools"><input id="product-search" type="search" aria-label="Search products" placeholder="Search products…"><span id="product-count">0 products</span></div>
+    <section class="catalog" aria-label="Product catalog">
+      <div class="table-heading"><span>Product name</span><span>Price · USD</span></div>
+      <ul id="products" aria-label="Products"></ul>
+      <div id="empty"><div class="empty-mark" aria-hidden="true">□</div><h2>Your catalog starts here</h2><p>No products yet. Add your first product to get started.</p></div>
+    </section>
+    <dialog id="editor" aria-labelledby="editor-title">
+      <form id="product-form">
+        <p class="eyebrow">Catalog</p><h2 id="editor-title">Add product</h2>
+        <label for="name">Product name</label><input id="name" name="name" maxlength="120" required autocomplete="off">
+        <label for="price">Price (USD)</label><input id="price" name="price" type="number" min="0" max="999999.99" step="0.01" required>
+        <p id="form-error" role="alert"></p>
+        <div class="form-actions"><button type="button" id="cancel" class="secondary">Cancel</button><button type="submit">Save product</button></div>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>

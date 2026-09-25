@@ -1,0 +1,9 @@
+# Optional Ubuntu user-namespace permission for the root-owned Bubblewrap binary.
+# This is an unconfined application profile, not a filesystem sandbox.
+# Bubblewrap itself applies the runner's explicit filesystem mounts.
+abi <abi/4.0>,
+include <tunables/global>
+
+profile interface-task-bwrap /usr/bin/bwrap flags=(unconfined) {
+  userns,
+}

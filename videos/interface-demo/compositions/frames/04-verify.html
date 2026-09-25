@@ -1,0 +1,33 @@
+<template>
+<style>
+@font-face{font-family:Inter;src:url('assets/fonts/Inter-Regular.woff2') format('woff2');font-weight:400 600;font-style:normal;font-display:block}
+@font-face{font-family:Inter;src:url('assets/fonts/Inter-Bold.woff2') format('woff2');font-weight:700 900;font-style:normal;font-display:block}
+*{box-sizing:border-box}#root{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;container-type:size;font-family:Inter,sans-serif;color:#203047}
+.f-04-verify-ground{position:absolute;inset:0;background:#fff}
+.f-04-verify-panel{position:absolute;border:1.5px solid rgba(49,91,235,.2);border-radius:14px;overflow:hidden;background:#fff}
+.f-04-verify-panel img{display:block}
+.f-04-verify-hero{position:absolute;font-size:5.3cqw;font-weight:700;line-height:1.04;letter-spacing:-.045em}
+.f-04-verify-title{position:absolute;left:5cqw;top:12cqh;font-size:4.2cqw;font-weight:700;line-height:1.08;letter-spacing:-.035em}
+.f-04-verify-eyebrow{position:absolute;left:5cqw;top:6cqh;font-size:1.15cqw;font-weight:700;color:#315beb;letter-spacing:.12em}
+.f-04-verify-note{position:absolute;font-size:1.85cqw;line-height:1.45;color:#168273}
+.f-04-verify-side{position:absolute;font-size:3.1cqw;font-weight:700;line-height:1.2;letter-spacing:-.025em}
+.f-04-verify-side span{font-size:1.8cqw;font-weight:400;line-height:1.5;color:#168273;letter-spacing:0}
+.f-04-verify-pill{position:absolute;background:rgba(49,91,235,.08);border-radius:100px;padding:.6cqw 1.2cqw;font-size:1.15cqw;line-height:1.4;font-weight:700;color:#315beb;letter-spacing:.025em}
+.f-04-verify-cta{position:absolute;background:#315beb;color:#fff;border-radius:100px;padding:1.3cqw;text-align:center;font-size:1.6cqw;font-weight:700}
+</style>
+<div data-hf-id="hf-23sk" id="root" data-composition-id="04-verify" data-width="1920" data-height="1080" data-duration="9.747">
+<div data-hf-id="hf-y1bf" id="f-04-verify-ground" class="clip f-04-verify-ground" data-start="0" data-duration="9.747" data-track-index="0"></div>
+<div data-hf-id="hf-fux2" class="f-04-verify-eyebrow">03 / VERIFY</div><div data-hf-id="hf-cvzs" id="f-04-verify-title" class="f-04-verify-title">Inspect the evidence.</div><div data-hf-id="hf-slqe" id="f-04-verify-evidence" class="f-04-verify-panel" style="left:5cqw;top:28cqh;width:62cqw;height:51cqh"><img data-hf-id="hf-4snd" id="f-04-verify-evidence-image" data-layout-allow-overflow="true" src="assets/evidence.png" style="width:100%;height:auto" alt="Actual Interface evidence"></div><div data-hf-id="hf-0ip2" id="f-04-verify-rail-label" class="f-04-verify-side" style="left:71cqw;top:33cqh;width:24cqw">Follow<br data-hf-id="hf-x5px">every step.</div><div data-hf-id="hf-wf2n" id="f-04-verify-exports" class="f-04-verify-note" style="left:71cqw;top:63cqh;width:24cqw">Reports + clips<br data-hf-id="hf-rsrt">Ready to review.</div><div data-hf-id="hf-4q9p" id="f-04-verify-verified" class="f-04-verify-panel" style="left:5cqw;top:46cqh;width:61cqw;height:34cqh"><img data-hf-id="hf-updv" id="f-04-verify-verified-image" src="assets/verified.png" style="width:100%;height:auto" alt="Actual Interface verified"></div><div data-hf-id="hf-3zua" id="f-04-verify-fixture-note" class="f-04-verify-pill" style="left:71cqw;top:76cqh">FIXTURE EVIDENCE</div>
+</div>
+<script>
+window.__timelines=window.__timelines||{};const tl=gsap.timeline({paused:true});
+tl.fromTo('#f-04-verify-fixture-note',{opacity:0,y:30},{opacity:1,y:0,duration:.65,ease:'power3.out'},0.2);
+tl.fromTo('#f-04-verify-evidence',{opacity:0,y:30},{opacity:1,y:0,duration:.65,ease:'power3.out'},0.1);
+tl.fromTo('#f-04-verify-rail-label',{opacity:0,y:30},{opacity:1,y:0,duration:.65,ease:'power3.out'},2.4);
+tl.to('#f-04-verify-evidence-image',{scale:1.28,xPercent:-12,transformOrigin:'80% 35%',duration:1.1,ease:'power2.inOut'},3.3);
+tl.fromTo('#f-04-verify-verified',{opacity:0,y:30},{opacity:1,y:0,duration:.65,ease:'power3.out'},4.65);
+tl.fromTo('#f-04-verify-exports',{opacity:0,y:30},{opacity:1,y:0,duration:.65,ease:'power3.out'},6.5);
+tl.fromTo('#f-04-verify-title',{opacity:0,y:18},{opacity:1,y:0,duration:.65,ease:'power3.out'},0.03);
+window.__timelines['04-verify']=tl;
+</script>
+</template>

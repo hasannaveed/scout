@@ -1,0 +1,33 @@
+<template>
+<style>
+@font-face{font-family:Inter;src:url('assets/fonts/Inter-Regular.woff2') format('woff2');font-weight:400 600;font-style:normal;font-display:block}
+@font-face{font-family:Inter;src:url('assets/fonts/Inter-Bold.woff2') format('woff2');font-weight:700 900;font-style:normal;font-display:block}
+*{box-sizing:border-box}#root{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;container-type:size;font-family:Inter,sans-serif;color:#203047}
+.f-06-repeat-ground{position:absolute;inset:0;background:#fff}
+.f-06-repeat-panel{position:absolute;border:1.5px solid rgba(49,91,235,.2);border-radius:14px;overflow:hidden;background:#fff}
+.f-06-repeat-panel img{display:block}
+.f-06-repeat-hero{position:absolute;font-size:5.3cqw;font-weight:700;line-height:1.04;letter-spacing:-.045em}
+.f-06-repeat-title{position:absolute;left:5cqw;top:12cqh;font-size:4.2cqw;font-weight:700;line-height:1.08;letter-spacing:-.035em}
+.f-06-repeat-eyebrow{position:absolute;left:5cqw;top:6cqh;font-size:1.15cqw;font-weight:700;color:#315beb;letter-spacing:.12em}
+.f-06-repeat-note{position:absolute;font-size:1.85cqw;line-height:1.45;color:#168273}
+.f-06-repeat-side{position:absolute;font-size:3.1cqw;font-weight:700;line-height:1.2;letter-spacing:-.025em}
+.f-06-repeat-side span{font-size:1.8cqw;font-weight:400;line-height:1.5;color:#168273;letter-spacing:0}
+.f-06-repeat-pill{position:absolute;background:rgba(49,91,235,.08);border-radius:100px;padding:.6cqw 1.2cqw;font-size:1.15cqw;line-height:1.4;font-weight:700;color:#315beb;letter-spacing:.025em}
+.f-06-repeat-cta{position:absolute;background:#315beb;color:#fff;border-radius:100px;padding:1.3cqw;text-align:center;font-size:1.6cqw;font-weight:700}
+</style>
+<div data-hf-id="hf-ibnt" id="root" data-composition-id="06-repeat" data-width="1920" data-height="1080" data-duration="9.577">
+<div data-hf-id="hf-d4f0" id="f-06-repeat-ground" class="clip f-06-repeat-ground" data-start="0" data-duration="9.577" data-track-index="0"></div>
+<div data-hf-id="hf-e9ha" class="f-06-repeat-eyebrow">05 / REPEAT</div><div data-hf-id="hf-9cr2" id="f-06-repeat-title" class="f-06-repeat-title">Make checks repeatable.</div><div data-hf-id="hf-j354" id="f-06-repeat-profiles" class="f-06-repeat-panel" style="left:5cqw;top:28cqh;width:48cqw;height:52cqh"><img data-hf-id="hf-6g3h" id="f-06-repeat-profiles-image" src="assets/profiles.png" style="width:100%;height:auto" alt="Actual Interface profiles"></div><div data-hf-id="hf-mjck" id="f-06-repeat-budgets" class="f-06-repeat-panel" style="left:5cqw;top:28cqh;width:48cqw;height:52cqh"><img data-hf-id="hf-2m3z" id="f-06-repeat-budgets-image" src="assets/budgets.png" style="width:100%;height:auto" alt="Actual Interface budgets"></div><div data-hf-id="hf-93x4" id="f-06-repeat-automation" class="f-06-repeat-panel" style="left:59cqw;top:28cqh;width:36cqw;height:51cqh"><img data-hf-id="hf-9gej" id="f-06-repeat-automation-image" data-layout-allow-overflow="true" src="assets/automation.png" style="width:100%;height:auto" alt="Actual Interface automation"></div><div data-hf-id="hf-35ez" id="f-06-repeat-profile-label" class="f-06-repeat-pill" style="left:5cqw;top:81cqh">PROFILES / BUDGETS / RETRIES</div><div data-hf-id="hf-v2sh" id="f-06-repeat-trigger-label" class="f-06-repeat-pill" style="left:59cqw;top:81cqh">LOCAL TRIGGERS</div>
+</div>
+<script>
+window.__timelines=window.__timelines||{};const tl=gsap.timeline({paused:true});
+tl.fromTo('#f-06-repeat-profiles',{opacity:0,y:30},{opacity:1,y:0,duration:.65,ease:'power3.out'},0.1);
+tl.to('#f-06-repeat-profiles',{opacity:0,duration:.2},1.6);
+tl.fromTo('#f-06-repeat-budgets',{opacity:0,y:30},{opacity:1,y:0,duration:.65,ease:'power3.out'},1.85);
+tl.fromTo('#f-06-repeat-profile-label',{opacity:0,y:30},{opacity:1,y:0,duration:.65,ease:'power3.out'},0.8);
+tl.fromTo('#f-06-repeat-automation',{opacity:0,y:30},{opacity:1,y:0,duration:.65,ease:'power3.out'},3.6);
+tl.fromTo('#f-06-repeat-trigger-label',{opacity:0,y:30},{opacity:1,y:0,duration:.65,ease:'power3.out'},6.6);
+tl.fromTo('#f-06-repeat-title',{opacity:0,y:18},{opacity:1,y:0,duration:.65,ease:'power3.out'},0.03);
+window.__timelines['06-repeat']=tl;
+</script>
+</template>

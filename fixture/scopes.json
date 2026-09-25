@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "scopes": [
+    {
+      "version": 1,
+      "id": "product-creation",
+      "title": "Product creation boundaries",
+      "description": "Explore persistence, invalid inputs, cancellation, refresh, and duplicate submission in an isolated product catalog. Each case starts empty and has reviewed independent checks.",
+      "maxCases": 8,
+      "timeoutMs": 900000,
+      "cases": [
+        {
+          "id": "success",
+          "taskId": "products.success",
+          "digest": "fa1599b83a45797eb5d9f7f4351f25b46bbb0eec9ba9390f8ad0184913e450ce"
+        },
+        {
+          "id": "blank-name",
+          "taskId": "products.blank-name",
+          "digest": "36b2d9d8728ee93eac8f7efbfda668c473dee9e47ad032b707654b7381cea391"
+        },
+        {
+          "id": "negative-price",
+          "taskId": "products.negative-price",
+          "digest": "aa4fcca873b13a94582672766fabab7a071a9799ecec32e16c072b2b9736e014"
+        },
+        {
+          "id": "cancel",
+          "taskId": "products.cancel",
+          "digest": "98de4b8004ac295e6285fe0ab231f5b6e9a9cc8d9cbfe0924c1c246432bec669"
+        },
+        {
+          "id": "refresh-draft",
+          "taskId": "products.refresh-draft",
+          "digest": "da0ca09a912561e092a46dafc30ecf01005921e904a4a303281443356f7c6d82"
+        },
+        {
+          "id": "duplicate",
+          "taskId": "products.duplicate",
+          "digest": "7a37d9929fd4a9ee34c4188a45bfe9284f4b20bf035a3f5bb6d9ee78cd887f25"
+        },
+        {
+          "id": "zero-price",
+          "taskId": "products.success",
+          "digest": "fa1599b83a45797eb5d9f7f4351f25b46bbb0eec9ba9390f8ad0184913e450ce",
+          "data": {
+            "name": "Free item {{attempt_id}}",
+            "price": "0.00"
+          }
+        },
+        {
+          "id": "maximum-price",
+          "taskId": "products.success",
+          "digest": "fa1599b83a45797eb5d9f7f4351f25b46bbb0eec9ba9390f8ad0184913e450ce",
+          "data": {
+            "name": "Premium item {{attempt_id}}",
+            "price": "999999.99"
+          }
+        }
+      ],
+      "approval": {
+        "digest": "96f571e2d90875b8552b46cbe9a5e680c8047214d57e9739dadfe9df40f31532",
+        "reviewedAt": "2026-09-25T05:58:19.445Z"
+      }
+    }
+  ]
+}

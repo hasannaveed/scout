@@ -1,0 +1,33 @@
+<template>
+<style>
+@font-face{font-family:Inter;src:url('assets/fonts/Inter-Regular.woff2') format('woff2');font-weight:400 600;font-style:normal;font-display:block}
+@font-face{font-family:Inter;src:url('assets/fonts/Inter-Bold.woff2') format('woff2');font-weight:700 900;font-style:normal;font-display:block}
+*{box-sizing:border-box}#root{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;container-type:size;font-family:Inter,sans-serif;color:#203047}
+.f-05-explore-ground{position:absolute;inset:0;background:#fff}
+.f-05-explore-panel{position:absolute;border:1.5px solid rgba(49,91,235,.2);border-radius:14px;overflow:hidden;background:#fff}
+.f-05-explore-panel img{display:block}
+.f-05-explore-hero{position:absolute;font-size:5.3cqw;font-weight:700;line-height:1.04;letter-spacing:-.045em}
+.f-05-explore-title{position:absolute;left:5cqw;top:12cqh;font-size:4.2cqw;font-weight:700;line-height:1.08;letter-spacing:-.035em}
+.f-05-explore-eyebrow{position:absolute;left:5cqw;top:6cqh;font-size:1.15cqw;font-weight:700;color:#315beb;letter-spacing:.12em}
+.f-05-explore-note{position:absolute;font-size:1.85cqw;line-height:1.45;color:#168273}
+.f-05-explore-side{position:absolute;font-size:3.1cqw;font-weight:700;line-height:1.2;letter-spacing:-.025em}
+.f-05-explore-side span{font-size:1.8cqw;font-weight:400;line-height:1.5;color:#168273;letter-spacing:0}
+.f-05-explore-pill{position:absolute;background:rgba(49,91,235,.08);border-radius:100px;padding:.6cqw 1.2cqw;font-size:1.15cqw;line-height:1.4;font-weight:700;color:#315beb;letter-spacing:.025em}
+.f-05-explore-cta{position:absolute;background:#315beb;color:#fff;border-radius:100px;padding:1.3cqw;text-align:center;font-size:1.6cqw;font-weight:700}
+</style>
+<div data-hf-id="hf-qqy9" id="root" data-composition-id="05-explore" data-width="1920" data-height="1080" data-duration="12.457">
+<div data-hf-id="hf-xv2h" id="f-05-explore-ground" class="clip f-05-explore-ground" data-start="0" data-duration="12.457" data-track-index="0"></div>
+<div data-hf-id="hf-6n6g" class="f-05-explore-eyebrow">04 / EXPLORE</div><div data-hf-id="hf-rnhv" id="f-05-explore-title" class="f-05-explore-title">Beyond the happy path.</div><div data-hf-id="hf-bq7a" id="f-05-explore-scope" class="f-05-explore-panel" style="left:5cqw;top:30cqh;width:90cqw;height:45cqh"><img data-hf-id="hf-rfxn" id="f-05-explore-scope-image" data-layout-allow-overflow="true" src="assets/scope.png" style="width:100%;height:auto" alt="Actual Interface scope"></div><div data-hf-id="hf-u4em" id="f-05-explore-report" class="f-05-explore-panel" style="left:5cqw;top:40cqh;width:90cqw;height:35cqh"><img data-hf-id="hf-fwwa" id="f-05-explore-report-image" src="assets/exploration.png" style="width:100%;height:auto" alt="Actual Interface exploration"></div><div data-hf-id="hf-bdsd" id="f-05-explore-total" class="f-05-explore-side" style="left:5cqw;top:29cqh;width:80cqw">8 attempted. <span data-hf-id="hf-36gx">0 omitted.</span></div><div data-hf-id="hf-9mbs" id="f-05-explore-fixture" class="f-05-explore-pill" style="left:5cqw;top:77cqh">FIXTURE HARNESS / APPROVED BOUNDARIES</div>
+</div>
+<script>
+window.__timelines=window.__timelines||{};const tl=gsap.timeline({paused:true});
+tl.fromTo('#f-05-explore-scope',{opacity:0,y:30},{opacity:1,y:0,duration:.65,ease:'power3.out'},0.1);
+tl.fromTo('#f-05-explore-fixture',{opacity:0,y:30},{opacity:1,y:0,duration:.65,ease:'power3.out'},0.8);
+tl.to('#f-05-explore-scope-image',{scale:1.08,y:-15,transformOrigin:'0% 50%',duration:1.1,ease:'power2.inOut'},2.25);
+tl.to('#f-05-explore-scope',{opacity:0,duration:.2},6.9);
+tl.fromTo('#f-05-explore-total',{opacity:0,y:30},{opacity:1,y:0,duration:.65,ease:'power3.out'},7.15);
+tl.fromTo('#f-05-explore-report',{opacity:0,y:30},{opacity:1,y:0,duration:.65,ease:'power3.out'},7.55);
+tl.fromTo('#f-05-explore-title',{opacity:0,y:18},{opacity:1,y:0,duration:.65,ease:'power3.out'},0.03);
+window.__timelines['05-explore']=tl;
+</script>
+</template>

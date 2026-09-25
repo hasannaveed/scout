@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js" integrity="sha384-sG0Hv1tP1lZCk9KQmrIbY/XNwi+OY84GQqhMscbnsoBFqAz8KNCil1kvfL3Hbbk2" crossorigin="anonymous"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #000;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #FFFFFF;
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div data-hf-id="hf-qbnw" id="root" data-composition-id="main" data-start="0" data-duration="60" data-width="1920" data-height="1080">
+      <div data-hf-id="hf-261t" id="el-01-promise" class="scene" data-composition-id="01-promise" data-composition-src="compositions/frames/01-promise.html" data-start="0" data-duration="5.971" data-track-index="1"></div>
+      <audio data-hf-id="hf-eozq" id="el-01-promise-voice" src="assets/voice/final/01.wav" data-start="0" data-duration="5.971" data-track-index="10" data-volume="1"></audio>
+
+      <div data-hf-id="hf-zf85" id="el-02-define" class="scene" data-composition-id="02-define" data-composition-src="compositions/frames/02-define.html" data-start="5.971" data-duration="8.041" data-track-index="1"></div>
+      <audio data-hf-id="hf-o4j3" id="el-02-define-voice" src="assets/voice/final/02.wav" data-start="5.971" data-duration="8.041" data-track-index="10" data-volume="1"></audio>
+
+      <div data-hf-id="hf-vrx5" id="el-03-run" class="scene" data-composition-id="03-run" data-composition-src="compositions/frames/03-run.html" data-start="14.012" data-duration="7.977" data-track-index="1"></div>
+      <audio data-hf-id="hf-1sge" id="el-03-run-voice" src="assets/voice/final/03.wav" data-start="14.012" data-duration="7.977" data-track-index="10" data-volume="1"></audio>
+
+      <div data-hf-id="hf-7a90" id="el-04-verify" class="scene" data-composition-id="04-verify" data-composition-src="compositions/frames/04-verify.html" data-start="21.989" data-duration="9.747" data-track-index="1"></div>
+      <audio data-hf-id="hf-9e4k" id="el-04-verify-voice" src="assets/voice/final/04.wav" data-start="21.989" data-duration="9.747" data-track-index="10" data-volume="1"></audio>
+
+      <div data-hf-id="hf-u8rs" id="el-05-explore" class="scene" data-composition-id="05-explore" data-composition-src="compositions/frames/05-explore.html" data-start="31.736" data-duration="12.457" data-track-index="1"></div>
+      <audio data-hf-id="hf-tsmx" id="el-05-explore-voice" src="assets/voice/final/05.wav" data-start="31.736" data-duration="12.457" data-track-index="10" data-volume="1"></audio>
+
+      <div data-hf-id="hf-7gfn" id="el-06-repeat" class="scene" data-composition-id="06-repeat" data-composition-src="compositions/frames/06-repeat.html" data-start="44.193" data-duration="9.577" data-track-index="1"></div>
+      <audio data-hf-id="hf-6j1r" id="el-06-repeat-voice" src="assets/voice/final/06.wav" data-start="44.193" data-duration="9.577" data-track-index="10" data-volume="1"></audio>
+
+      <div data-hf-id="hf-326y" id="el-07-close" class="scene" data-composition-id="07-close" data-composition-src="compositions/frames/07-close.html" data-start="53.769999999999996" data-duration="6.23" data-track-index="1"></div>
+      <audio data-hf-id="hf-guhz" id="el-07-close-voice" src="assets/voice/final/07.wav" data-start="53.769999999999996" data-duration="6.23" data-track-index="10" data-volume="1"></audio>
+
+      <video data-hf-id="hf-98r0" id="f-03-run-flow" src="assets/fixture-flow-hold.mp4" muted playsinline class="clip" style="position:absolute;left:690px;top:270px;width:1130px;height:565px;object-fit:contain" data-start="17.662" data-duration="4.327" data-track-index="3003"></video>
+
+      <div data-hf-id="hf-y6oh" id="film-progress" style="position:absolute;bottom:0;left:0;width:100%;height:4px;background:#315beb;transform-origin:left center" data-layout-ignore=""></div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+      window.__timelines["main"].fromTo("#film-progress",{scaleX:0},{scaleX:1,duration:60,ease:"none"},0);
+    </script>
+  </body>
+</html>

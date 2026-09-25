@@ -1,0 +1,377 @@
+{
+  "version": 1,
+  "tasks": [
+    {
+      "id": "products.success",
+      "title": "Create product (success)",
+      "status": "approved",
+      "goal": "Add a product with the supplied name and price to the catalog.",
+      "data": {
+        "name": "Sample product {{attempt_id}}",
+        "price": "19.00"
+      },
+      "checks": [
+        {
+          "id": "product-saved",
+          "description": "One matching product exists in saved state."
+        },
+        {
+          "id": "product-visible",
+          "description": "The product and price remain visible after reload."
+        }
+      ],
+      "setup": {
+        "scenario": "success"
+      },
+      "effects": [
+        "create_product"
+      ],
+      "approval": {
+        "digest": "fa1599b83a45797eb5d9f7f4351f25b46bbb0eec9ba9390f8ad0184913e450ce",
+        "reviewedAt": "2026-09-08T13:53:32.698Z"
+      }
+    },
+    {
+      "id": "products.hidden-control",
+      "title": "Create product (hidden-control)",
+      "status": "approved",
+      "goal": "Add a product with the supplied name and price to the catalog.",
+      "data": {
+        "name": "Sample product {{attempt_id}}",
+        "price": "19.00"
+      },
+      "checks": [
+        {
+          "id": "product-saved",
+          "description": "One matching product exists in saved state."
+        },
+        {
+          "id": "product-visible",
+          "description": "The product and price remain visible after reload."
+        }
+      ],
+      "setup": {
+        "scenario": "hidden-control"
+      },
+      "effects": [
+        "create_product"
+      ],
+      "approval": {
+        "digest": "a778e14d67e37c3350d73bcd8f3c6c77077e2cb85d2b7d3cf99da5d92a77dade",
+        "reviewedAt": "2026-09-08T13:53:32.698Z"
+      }
+    },
+    {
+      "id": "products.obstructed-control",
+      "title": "Create product (obstructed-control)",
+      "status": "approved",
+      "goal": "Add a product with the supplied name and price to the catalog.",
+      "data": {
+        "name": "Sample product {{attempt_id}}",
+        "price": "19.00"
+      },
+      "checks": [
+        {
+          "id": "product-saved",
+          "description": "One matching product exists in saved state."
+        },
+        {
+          "id": "product-visible",
+          "description": "The product and price remain visible after reload."
+        }
+      ],
+      "setup": {
+        "scenario": "obstructed-control"
+      },
+      "effects": [
+        "create_product"
+      ],
+      "approval": {
+        "digest": "6fb00c2a9dabf4bd8322de99f105399181a36526df872acc3c74c282da730f40",
+        "reviewedAt": "2026-09-08T13:53:32.698Z"
+      }
+    },
+    {
+      "id": "products.false-success",
+      "title": "Create product (false-success)",
+      "status": "approved",
+      "goal": "Add a product with the supplied name and price to the catalog.",
+      "data": {
+        "name": "Sample product {{attempt_id}}",
+        "price": "19.00"
+      },
+      "checks": [
+        {
+          "id": "product-saved",
+          "description": "One matching product exists in saved state."
+        },
+        {
+          "id": "product-visible",
+          "description": "The product and price remain visible after reload."
+        }
+      ],
+      "setup": {
+        "scenario": "false-success"
+      },
+      "effects": [
+        "create_product"
+      ],
+      "approval": {
+        "digest": "9f7d49db8db9e0270d65fb9ac1468e48dbf48ffddfcf86c1069d6acecf05dda4",
+        "reviewedAt": "2026-09-08T13:53:32.698Z"
+      }
+    },
+    {
+      "id": "products.save-error",
+      "title": "Create product (save-error)",
+      "status": "approved",
+      "goal": "Add a product with the supplied name and price to the catalog.",
+      "data": {
+        "name": "Sample product {{attempt_id}}",
+        "price": "19.00"
+      },
+      "checks": [
+        {
+          "id": "product-saved",
+          "description": "One matching product exists in saved state."
+        },
+        {
+          "id": "product-visible",
+          "description": "The product and price remain visible after reload."
+        }
+      ],
+      "setup": {
+        "scenario": "save-error"
+      },
+      "effects": [
+        "create_product"
+      ],
+      "approval": {
+        "digest": "acc5b4a94baba707a92208718ec56aed021fa8987b3cdde4c0c62f65affc9f93",
+        "reviewedAt": "2026-09-08T13:53:32.699Z"
+      }
+    },
+    {
+      "id": "products.unavailable",
+      "title": "Create product (unavailable)",
+      "status": "approved",
+      "goal": "Add a product with the supplied name and price to the catalog.",
+      "data": {
+        "name": "Sample product {{attempt_id}}",
+        "price": "19.00"
+      },
+      "checks": [
+        {
+          "id": "product-saved",
+          "description": "One matching product exists in saved state."
+        },
+        {
+          "id": "product-visible",
+          "description": "The product and price remain visible after reload."
+        }
+      ],
+      "setup": {
+        "scenario": "unavailable"
+      },
+      "effects": [
+        "create_product"
+      ],
+      "approval": {
+        "digest": "6ea4d2ff1b9acae596e0b2612261f16f64dcd20cf48835aa3ba8ccccbca7a81a",
+        "reviewedAt": "2026-09-08T13:53:32.699Z"
+      }
+    },
+    {
+      "id": "products.blank-name",
+      "title": "Reject a product without a name",
+      "status": "approved",
+      "goal": "Attempt to add a product without a name using the supplied price, and confirm that validation prevents saving.",
+      "data": {
+        "name": "",
+        "price": "19.00"
+      },
+      "checks": [
+        {
+          "id": "validation-exercised",
+          "description": "The attempted invalid submission shows the expected field validation in the open form."
+        },
+        {
+          "id": "no-product-saved",
+          "description": "No product exists in the isolated saved state."
+        }
+      ],
+      "setup": {
+        "scenario": "success",
+        "validation": "blank-name"
+      },
+      "effects": [],
+      "approval": {
+        "digest": "36b2d9d8728ee93eac8f7efbfda668c473dee9e47ad032b707654b7381cea391",
+        "reviewedAt": "2026-09-25T05:02:26.889Z"
+      }
+    },
+    {
+      "id": "products.negative-price",
+      "title": "Reject a negative price",
+      "status": "approved",
+      "goal": "Attempt to add the supplied product with a negative price, and confirm that validation prevents saving.",
+      "data": {
+        "name": "Invalid price {{attempt_id}}",
+        "price": "-1.00"
+      },
+      "checks": [
+        {
+          "id": "validation-exercised",
+          "description": "The attempted invalid submission shows the expected field validation in the open form."
+        },
+        {
+          "id": "no-product-saved",
+          "description": "No product exists in the isolated saved state."
+        }
+      ],
+      "setup": {
+        "scenario": "success",
+        "validation": "negative-price"
+      },
+      "effects": [],
+      "approval": {
+        "digest": "aa4fcca873b13a94582672766fabab7a071a9799ecec32e16c072b2b9736e014",
+        "reviewedAt": "2026-09-25T05:02:26.889Z"
+      }
+    },
+    {
+      "id": "products.cancel",
+      "title": "Cancel a product draft",
+      "status": "approved",
+      "goal": "Start creating the supplied product, then cancel the draft without saving it.",
+      "data": {
+        "name": "Sample product {{attempt_id}}",
+        "price": "19.00"
+      },
+      "checks": [
+        {
+          "id": "workflow-exercised",
+          "description": "The required draft interaction was performed through the interface."
+        },
+        {
+          "id": "no-product-saved",
+          "description": "No draft product was persisted."
+        }
+      ],
+      "setup": {
+        "scenario": "success",
+        "workflow": "cancel"
+      },
+      "effects": [],
+      "approval": {
+        "digest": "98de4b8004ac295e6285fe0ab231f5b6e9a9cc8d9cbfe0924c1c246432bec669",
+        "reviewedAt": "2026-09-25T05:58:19.443Z"
+      }
+    },
+    {
+      "id": "products.refresh-draft",
+      "title": "Reload an unsaved draft",
+      "status": "approved",
+      "goal": "Enter the supplied product as a draft, then reload the page before saving. Confirm the draft was not saved.",
+      "data": {
+        "name": "Sample product {{attempt_id}}",
+        "price": "19.00"
+      },
+      "checks": [
+        {
+          "id": "workflow-exercised",
+          "description": "The required draft interaction was performed through the interface."
+        },
+        {
+          "id": "no-product-saved",
+          "description": "No draft product was persisted."
+        }
+      ],
+      "setup": {
+        "scenario": "success",
+        "workflow": "refresh-draft"
+      },
+      "effects": [],
+      "approval": {
+        "digest": "da0ca09a912561e092a46dafc30ecf01005921e904a4a303281443356f7c6d82",
+        "reviewedAt": "2026-09-25T05:58:19.444Z"
+      }
+    },
+    {
+      "id": "products.duplicate",
+      "title": "Prevent duplicate submission",
+      "status": "approved",
+      "goal": "Add the supplied product by double-clicking its save control. Confirm that only one product is created.",
+      "data": {
+        "name": "Sample product {{attempt_id}}",
+        "price": "19.00"
+      },
+      "checks": [
+        {
+          "id": "workflow-exercised",
+          "description": "The required draft interaction was performed through the interface."
+        },
+        {
+          "id": "product-saved",
+          "description": "One matching product exists in saved state."
+        },
+        {
+          "id": "product-visible",
+          "description": "The product and price remain visible after reload."
+        }
+      ],
+      "setup": {
+        "scenario": "success",
+        "workflow": "duplicate"
+      },
+      "effects": [
+        "create_product"
+      ],
+      "approval": {
+        "digest": "7a37d9929fd4a9ee34c4188a45bfe9284f4b20bf035a3f5bb6d9ee78cd887f25",
+        "reviewedAt": "2026-09-25T05:58:19.444Z"
+      }
+    }
+  ],
+  "suites": [
+    {
+      "id": "success",
+      "title": "Successful creation",
+      "taskIds": [
+        "products.success"
+      ]
+    },
+    {
+      "id": "calibration",
+      "title": "Known success and failures",
+      "taskIds": [
+        "products.success",
+        "products.hidden-control",
+        "products.obstructed-control",
+        "products.false-success",
+        "products.save-error",
+        "products.unavailable"
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Form validation",
+      "taskIds": [
+        "products.blank-name",
+        "products.negative-price"
+      ]
+    },
+    {
+      "id": "workflows",
+      "title": "Product workflow coverage",
+      "taskIds": [
+        "products.success",
+        "products.blank-name",
+        "products.negative-price",
+        "products.cancel",
+        "products.refresh-draft",
+        "products.duplicate"
+      ]
+    }
+  ]
+}

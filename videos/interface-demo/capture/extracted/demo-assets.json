@@ -1,0 +1,67 @@
+[
+  {
+    "file": "brand.png",
+    "description": "Actual Interface wordmark and local badge, captured from app header.",
+    "url": "http://127.0.0.1:4310/"
+  },
+  {
+    "file": "catalog.png",
+    "description": "Reviewed task catalog with approval status, independent checks, and actual outcomes.",
+    "url": "http://127.0.0.1:4310/#catalog"
+  },
+  {
+    "file": "goal.png",
+    "description": "Actual user goal and supplied product data.",
+    "url": "http://127.0.0.1:4310/#task/products.success"
+  },
+  {
+    "file": "checks.png",
+    "description": "Two independently implemented product persistence and visibility checks.",
+    "url": "http://127.0.0.1:4310/#task/products.success"
+  },
+  {
+    "file": "run-dialog.png",
+    "description": "Run configuration with Independent agent selected, action/time budgets, and effects. No run is started by this capture.",
+    "url": "http://127.0.0.1:4310/#task/products.success"
+  },
+  {
+    "file": "evidence.png",
+    "description": "Real fixture screenshot and recorded evidence event rail.",
+    "url": "http://127.0.0.1:4310/#attempt/0af1b6cb-6e39-4da8-86aa-ad8740826d32%2Fattempts%2F4bd49b14-24b8-417c-ad8c-96052c6f23b9"
+  },
+  {
+    "file": "verified.png",
+    "description": "Actual satisfied independent checks from the fixture calibration run.",
+    "url": "http://127.0.0.1:4310/#attempt/0af1b6cb-6e39-4da8-86aa-ad8740826d32%2Fattempts%2F4bd49b14-24b8-417c-ad8c-96052c6f23b9"
+  },
+  {
+    "file": "scope.png",
+    "description": "Approved product-creation scope containing eight allowed cases.",
+    "url": "http://127.0.0.1:4310/#exploration"
+  },
+  {
+    "file": "exploration.png",
+    "description": "Completed fixture harness session: eight attempted cases, no omitted cases.",
+    "url": "http://127.0.0.1:4310/#exploration"
+  },
+  {
+    "file": "profiles.png",
+    "description": "Browser width, height, locale, timezone, and color scheme settings.",
+    "url": "http://127.0.0.1:4310/#settings"
+  },
+  {
+    "file": "budgets.png",
+    "description": "Capacity, retries, token budget, account references, and worker deadlines.",
+    "url": "http://127.0.0.1:4310/#settings"
+  },
+  {
+    "file": "automation.png",
+    "description": "Recurring or source-change trigger configuration. Captured as setup only; no trigger was enabled.",
+    "url": "http://127.0.0.1:4310/#automation"
+  },
+  {
+    "file": "fixture-flow.webm",
+    "description": "Actual browser recording from successful product creation. Scripted fixture harness calibration, not an independent Codex run.",
+    "url": "http://127.0.0.1:4310/#attempt/0af1b6cb-6e39-4da8-86aa-ad8740826d32%2Fattempts%2F4bd49b14-24b8-417c-ad8c-96052c6f23b9"
+  }
+]

@@ -1,0 +1,80 @@
+[a] Skip to content
+[a] interface
+[span] LOCAL
+[strong] Product catalog fixture
+[small] Testing workspace
+[div] WORKSPACE
+[a] Overview
+[a] Task catalog
+[a] Runs & history
+[a] Exploration
+[a] Automation
+[a] Findings
+[a] Discovery
+[a] Project settings
+[div] Local workspace
+[small] Artifacts stored locally
+[span] Workspace
+[strong] Overview
+[span] Connected locally
+[button] New run
+[div] YOUR TESTING WORKSPACE
+[h1] Workspace overview
+[p] A clear view of what works, what failed, and what needs a closer look.
+[a] View catalog →
+[div] Reviewed tasks
+[div] 11 / 11
+[div] Ready for independent execution
+[div] Agent pass rate
+[div] 29%
+[div] 17 completed independent attempts
+[div] Application findings
+[div] Evidence-backed functional issues
+[div] Recorded attempts
+[div] 17 agent · 10 harness
+[h2] Latest run
+[a] All runs →
+[span] completed
+[span] Independent agent
+[h3] calibration
+[p] 6 of 6 tasks finalized · Sep 15, 06:11 PM
+[span] Passed
+[span] Failed
+[span] Not finalized
+[span] Open each attempt to inspect its outcome.
+[a] Report ↗
+[h2] Recent activity
+[a] Create product (success)
+[small] Harness check · Sep 25, 11:08 AM
+[span] pass
+[a] Create product (success)
+[small] Harness check · Sep 25, 11:07 AM
+[span] pass
+[a] Prevent duplicate submission
+[small] Harness check · Sep 25, 11:07 AM
+[span] pass
+[a] Reload an unsaved draft
+[small] Harness check · Sep 25, 11:07 AM
+[span] pass
+[a] Cancel a product draft
+[small] Harness check · Sep 25, 11:07 AM
+[span] pass
+[h2] Needs attention
+[span] application
+[p] Saving the product returned an unexpected server error.
+[a] Create product (save-error) ↗
+[span] application
+[p] Saving the product returned an unexpected server error.
+[a] Create product (save-error) ↗
+[span] unresolved
+[p] The adapter did not classify this console-error; review its relevance to the task.
+[a] Create product (save-error) ↗
+[h2] Catalog readiness
+[strong] 11 tasks approved
+[span] of 11
+[p] 0 tasks need review or are inactive. Every executed task has a reviewed completion contract.
+[a] Review task catalog →
+[strong] Measure the goal. Keep the evidence.
+[div] A stuck agent is not automatically an app defect. Independent checks determine each functional outcome.
+[footer] Interface task testing
+[span] Independent execution. Evidence-backed outcomes.
