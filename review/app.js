@@ -202,7 +202,7 @@ async function render() {
   const epoch = ++renderEpoch;
   const [route, encodedId] = (location.hash.slice(1) || 'overview').split('/');
   page = route;
-  const names = { connection: 'Connect application', overview: 'Overview', catalog: 'Task catalog', task: 'Task detail', runs: 'Runs & history', attempt: 'Attempt evidence', findings: 'Findings', discovery: 'Repository analysis', settings: 'Project settings', exploration: 'Exploration', automation: 'Local automation', compare: 'Compare attempts' };
+  const names = { native: 'Code tests', connection: 'Connect application', overview: 'Overview', catalog: 'Task catalog', task: 'Task detail', runs: 'Runs & history', attempt: 'Attempt evidence', findings: 'Findings', discovery: 'Repository analysis', settings: 'Project settings', exploration: 'Exploration', automation: 'Local automation', compare: 'Compare attempts' };
   $('#page-name').textContent = names[route] ?? 'Overview';
   document.title = `${names[route] ?? 'Overview'} — Scout`;
   document.querySelectorAll('[data-nav]').forEach(link => { link.classList.remove('active'); link.removeAttribute('aria-current'); });
@@ -219,7 +219,7 @@ async function render() {
       detail = await api(`attempt?key=${encodeURIComponent(key)}`);
       if (epoch !== renderEpoch) return;
       html = attemptPage(key);
-    } else if (route === 'compare') { comparisonDetails = await Promise.all([...compareKeys].map(key => api(`attempt?key=${encodeURIComponent(key)}`))); if (epoch !== renderEpoch) return; html = comparisonPage(); } else html = ({ connection: connectionPage, overview, catalog: catalogPage, runs: runsPage, findings: findingsPage, discovery: discoveryPage, settings: settingsPage, exploration: explorationPage, automation: automationPage, compare: comparisonPage })[route]?.() ?? (route === 'task' ? taskPage(decodeURIComponent(encodedId ?? '')) : overview());
+    } else if (route === 'compare') { comparisonDetails = await Promise.all([...compareKeys].map(key => api(`attempt?key=${encodeURIComponent(key)}`))); if (epoch !== renderEpoch) return; html = comparisonPage(); } else html = ({ native: nativePage, connection: connectionPage, overview, catalog: catalogPage, runs: runsPage, findings: findingsPage, discovery: discoveryPage, settings: settingsPage, exploration: explorationPage, automation: automationPage, compare: comparisonPage })[route]?.() ?? (route === 'task' ? taskPage(decodeURIComponent(encodedId ?? '')) : overview());
     $('#main').dataset.page = route;
     $('#main').innerHTML = html;
     if (route === 'attempt') renderEvidence();
@@ -263,7 +263,8 @@ document.addEventListener('click', async event => {
   const button = event.target.closest('[data-action]'); if (!button) return;
   const action = button.dataset.action, id = button.dataset.id;
   try {
-    if (action === 'repository-tab') { repositoryTab = id; await render(); }
+    if (action.startsWith('native-')) { await nativeAction(action, id); }
+    else if (action === 'repository-tab') { repositoryTab = id; await render(); }
     else if (action === 'repository-cancel') { await api('repository/cancel', {}); await refresh(); }
     else if (action === 'repository-review') { await api('repository/review', { planId: state.repository.plan.id, id, disposition: button.dataset.disposition }); if (button.dataset.disposition !== 'accepted') repositorySelection.delete(id); else repositorySelection.add(id); await refresh(); }
     else if (action === 'repository-workspace') repositoryWorkspaceModal();
@@ -336,4 +337,4 @@ document.addEventListener('change', event => {
 document.addEventListener('input', event => { if (event.target.id === 'search') { search = event.target.value; const position = event.target.selectionStart; void render().then(() => { $('#search')?.focus(); $('#search')?.setSelectionRange(position, position); }); } });
 window.addEventListener('hashchange', () => { search = ''; filter = 'all'; selectedEvent = undefined; phaseFilter = 'all'; detail = undefined; mediaMode = 'screenshot'; void render(); window.scrollTo(0, 0); });
 void refresh();
-setInterval(async () => { if (!state || document.hidden || $('#dialog').open) return; const repositoryWasRunning = state.repository?.job?.status === 'running'; const wasActive = Boolean(state.active) || [...state.runs, ...state.explorations].some(r => r.status === 'running'); await refresh(false); if (page === 'discovery' && (repositoryWasRunning || state.repository?.job?.status === 'running')) await render(); if ((wasActive || state.active || [...state.runs, ...state.explorations].some(r => r.status === 'running')) && ['overview', 'runs', 'exploration', 'automation'].includes(page) && !$('#search')?.matches(':focus')) await render(); }, 1800);
+setInterval(async () => { if (!state || document.hidden || $('#dialog').open) return; const repositoryWasRunning = state.repository?.job?.status === 'running'; const wasActive = Boolean(state.active) || [...state.runs, ...state.explorations].some(r => r.status === 'running'); await refresh(false); if (page === 'discovery' && (repositoryWasRunning || state.repository?.job?.status === 'running')) await render(); if ((wasActive || state.active || [...state.runs, ...state.explorations].some(r => r.status === 'running')) && ['overview', 'runs', 'exploration', 'automation', 'native'].includes(page) && !$('#search')?.matches(':focus')) await render(); }, 1800);
