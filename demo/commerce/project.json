@@ -1,0 +1,1 @@
+{"version":1,"name":"Fieldwork commerce pilot","catalog":"./catalog.json","sourceRoot":".","adapter":{"module":"./adapter.ts","options":{},"parallelSafe":true},"agent":{"provider":"codex","reasoningEffort":"low"},"maxActions":35,"timeoutMs":240000,"retainVideo":"all","artifacts":"../../artifacts/commerce-pilot"}

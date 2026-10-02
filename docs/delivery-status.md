@@ -39,3 +39,9 @@ Source triggers operate while the local review process is running (or via explic
 ## Intentionally outside this build
 
 Additional model providers and hosted/team services are excluded by the owner's **Codex-only, local** decision. A separate real application's business rules and credentials were not fabricated: the owner selected the fixture as the initial application. License, public product name, and contribution policy remain project-owner decisions before public release; they do not block local use.
+
+## Repository-to-execution milestones (2026-10-02)
+
+Guided HTTP connections, completed browser contracts, reviewed executable Node tests, incremental source plans/catalog proposals, and an in-app project library are implemented. Connections remain explicit about app-specific setup/reset and read-only outcome requirements. Native generation currently supports an existing Node test runner; other frameworks are reported as unsupported. Incremental dependency detection is conservative and does not claim full semantic coverage.
+
+The new Fieldwork pilot uses SQLite, authenticated customer/admin sessions, products, cart, transactional idempotent checkout, persisted orders, owner-scoped access and independent database verification. All four independent Codex browser goals passed in run `2d9f2492-0c61-4c06-afb3-7217eb674601` on 2026-10-02 with Codex 0.160.0. The installed-runtime offline isolation tests passed before enabling this version. Automated browser/API/store checks also cover incorrect final-state rejection, quantity limits, rollback, persistence across reopen, and namespace cleanup. This is one acceptance run, not a statistically measured reliability guarantee.

@@ -33,7 +33,7 @@ Reference: [Ubuntu AppArmor documentation](https://documentation.ubuntu.com/secu
 
 ## Codex compatibility
 
-The accepted versions are **0.153.4, 0.154.0, and 0.156.1**. Version 0.156.1 passed the installed-runtime offline isolation test during repository-analysis development. Version 0.154.0 passed the offline isolation tests after the Ubuntu profile was installed. To check the installed version's isolation:
+The accepted versions are **0.153.4, 0.154.0, 0.156.1, and 0.160.0**. Version 0.156.1 passed the installed-runtime offline isolation test during repository-analysis development. Version 0.154.0 passed the offline isolation tests after the Ubuntu profile was installed. To check the installed version's isolation:
 
 ```sh
 node --test tests/codex.test.ts

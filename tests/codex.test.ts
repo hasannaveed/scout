@@ -83,6 +83,7 @@ test('startup diagnostics identify namespace denial without leaking raw command 
   assert.doesNotThrow(() => assertCodexVersion('0.153.4'));
   assert.doesNotThrow(() => assertCodexVersion('0.154.0'));
   assert.doesNotThrow(() => assertCodexVersion('0.156.1'));
+  assert.doesNotThrow(() => assertCodexVersion('0.160.0'));
   assert.throws(() => assertCodexVersion('99.0.0'), /not validated/);
 });
 

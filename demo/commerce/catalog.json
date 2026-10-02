@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "tasks": [
+    {"id":"commerce.login","title":"Customer sign-in","status":"draft","goal":"Sign in to Fieldwork with the provided customer credentials.","data":{"email":"customer@scout.local","password":"scout-demo"},"setup":{"role":"anonymous"},"effects":["Create an isolated demo session"],"checks":[{"id":"session","description":"The browser has a valid persisted customer session."}]},
+    {"id":"commerce.checkout","title":"Place a customer order","status":"draft","goal":"Buy the specified quantity of Canvas day bag. Add it to your cart, place one demo order, then reload and confirm the order is still visible.","data":{"quantity":2},"setup":{"role":"customer"},"effects":["Create one isolated demo order","Decrease isolated inventory","Clear the customer's cart after checkout"],"checks":[{"id":"persisted-order","description":"Exactly one customer order persists with the correct total, items and stock reduction; the cart is empty."}]},
+    {"id":"commerce.admin-product","title":"Create an inventory product","status":"draft","goal":"Create the provided product in the inventory, using its price in cents and available stock.","data":{"name":"Travel pencil","cents":700,"stock":15},"setup":{"role":"admin"},"effects":["Create one isolated product"],"checks":[{"id":"persisted-product","description":"The product persists in SQLite with the exact name, price and stock."}]},
+    {"id":"commerce.customer-permissions","title":"Customer cannot manage inventory","status":"draft","goal":"Check whether this customer account can access inventory management. Confirm the access restriction without changing products.","data":{},"setup":{"role":"customer"},"effects":[],"checks":[{"id":"restricted","description":"Inventory management shows administrator access is required and products remain unchanged."}]}
+  ],
+  "suites":[{"id":"commerce-pilot","title":"Commerce pilot","taskIds":["commerce.login","commerce.checkout","commerce.admin-product","commerce.customer-permissions"]}]
+}

@@ -107,7 +107,7 @@ Press Ctrl+C to cancel. A cancellation never passes, and available recordings ar
 
 ## Run an independent Codex agent
 
-The initial adapter supports Linux with `bubblewrap` (`bwrap`), Codex CLI **0.153.4, 0.154.0, or 0.156.1**, and existing file-backed Codex authentication. Run `codex login` in your normal environment if needed. This adapter reads authentication without changing your user configuration or persisting task conversations into your Codex history. If authentication needs refreshing and the read-only credential mount prevents it, refresh the login outside the runner.
+The initial adapter supports Linux with `bubblewrap` (`bwrap`), Codex CLI **0.153.4, 0.154.0, 0.156.1, or 0.160.0**, and existing file-backed Codex authentication. Run `codex login` in your normal environment if needed. This adapter reads authentication without changing your user configuration or persisting task conversations into your Codex history. If authentication needs refreshing and the read-only credential mount prevents it, refresh the login outside the runner.
 
 ```sh
 npm run cli -- doctor --project fixture/project.json
@@ -185,3 +185,7 @@ Tests start loopback servers and Chromium. They check fixture isolation and pers
 Next: select and integrate 2–3 controlled tasks from the real app, including appropriate test accounts, side effects, and trustworthy outcome checks.
 
 Implementation references: [Node.js TypeScript execution](https://nodejs.org/api/typescript.html), [Playwright video recording](https://playwright.dev/docs/videos), [Codex app-server](https://developers.openai.com/codex/app-server), and [Codex configuration](https://developers.openai.com/codex/config-reference).
+
+## Ecommerce pilot
+
+The SQLite-backed Fieldwork demo covers customer login, cart and checkout, persisted orders, inventory management and role restrictions. Open `demo/commerce/project.json` in the project library, or run `node demo/commerce/server.ts` for the standalone store. See [pilot instructions](demo/commerce/README.md) for accounts, isolated data, guided HTTP setup and the live Codex acceptance command.
