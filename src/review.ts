@@ -25,6 +25,7 @@ import { listLeases, releaseInspectedLease } from './leases.ts';
 import { retentionPreview, deleteReviewedEvidence } from './retention.ts';
 import type { RetentionEntry } from './retention.ts';
 import { createClip } from './media.ts';
+import { connectionState, parseConnection, saveConnection, validateConnection } from './connection.ts';
 import { createRepositoryReview } from './repository-review.ts';
 import type { analyzeRepository } from './repository-analysis.ts';
 import type { ScriptedDriver } from './runner.ts';
@@ -89,7 +90,7 @@ export async function startReview(options: { projectPath: string; port?: number;
       const url = new URL(request.url ?? '/', origin);
       if (request.headers.origin && request.headers.origin !== origin) throw new HttpError(403, 'Cross-origin access is not allowed.');
       if (!['GET', 'HEAD'].includes(request.method ?? '') && request.headers['x-review-token'] !== token) throw new HttpError(403, 'Refresh the review application before making changes.');
-      if (request.method === 'GET' && ['/', '/app.js', '/style.css', '/fonts/plex-sans-400.ttf', '/fonts/plex-sans-500.ttf', '/fonts/plex-sans-600.ttf', '/fonts/plex-sans-700.ttf', '/fonts/plex-mono-400.ttf'].includes(url.pathname)) {
+      if (request.method === 'GET' && ['/', '/app.js', '/connection.js', '/style.css', '/fonts/plex-sans-400.ttf', '/fonts/plex-sans-500.ttf', '/fonts/plex-sans-600.ttf', '/fonts/plex-sans-700.ttf', '/fonts/plex-mono-400.ttf'].includes(url.pathname)) {
         await file(request, response, join(webRoot, url.pathname === '/' ? 'index.html' : url.pathname.slice(1))); return;
       }
       if (request.method === 'GET' && url.pathname === '/favicon.ico') { response.writeHead(204).end(); return; }
@@ -126,7 +127,7 @@ export async function startReview(options: { projectPath: string; port?: number;
         const scopes = (await loadScopes(scopesPath)).map(scope => { let error; try { resolveScope(scope, catalog); } catch (e) { error = (e as Error).message; } return { ...scope, digest: scopeDigest(scope), executable: !error, error }; });
         send(response, 200, { token, project, scopes, schedules: await readSchedules(schedulesPath), leases: await listLeases(join(project.artifacts, '.leases')), sourceImpact: impact, catalog: { ...catalog, tasks }, ...data, attempts, annotations: await annotations(), automatedUX: data.attempts.flatMap(a => analyzeUX(a.result).map(f => ({ ...f, attemptId: a.result.attemptId, key: a.key }))),
           active: active ? { id: active.id, startedAt: active.startedAt, selection: active.selection, cancelling: active.controller.signal.aborted } : null,
-          progress, lastJob, repository: repository.state(), discovery: (await readJson(join(meta, 'discovery.json')))?.candidates ?? [], harnessAvailable: Boolean(options.driverFactory), warnings: data.warnings }); return;
+          progress, lastJob, connection: await connectionState(projectPath), repository: repository.state(), discovery: (await readJson(join(meta, 'discovery.json')))?.candidates ?? [], harnessAvailable: Boolean(options.driverFactory), warnings: data.warnings }); return;
       }
       if (request.method === 'GET' && url.pathname === '/api/repository/source') {
         send(response, 200, await repository.source(url.searchParams.get('id') ?? '', Number(url.searchParams.get('line') ?? 1))); return;
@@ -171,7 +172,10 @@ export async function startReview(options: { projectPath: string; port?: number;
         active.controller.abort(new Error('Cancelled from review application.')); send(response, 200, { ok: true }); return;
       }
       await exclusive(async () => {
-        if (url.pathname === '/api/repository/scan') {
+        if (url.pathname === '/api/connection/validate' || url.pathname === '/api/connection/save') {
+          if (active || schedulerBusy) throw new HttpError(409, 'Wait for active work to finish.');
+          send(response, 200, url.pathname.endsWith('/save') ? await saveConnection(projectPath, value.config, value.digest) : await validateConnection(parseConnection(value.config), (await loadCatalog(project.catalog)).tasks, dirname(projectPath)));
+        } else if (url.pathname === '/api/repository/scan') {
           send(response, 200, await repository.scan(value.directory));
         } else if (url.pathname === '/api/repository/analyze') {
           send(response, 202, await repository.start(value, project.agent));

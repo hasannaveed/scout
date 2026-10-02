@@ -202,7 +202,7 @@ async function render() {
   const epoch = ++renderEpoch;
   const [route, encodedId] = (location.hash.slice(1) || 'overview').split('/');
   page = route;
-  const names = { overview: 'Overview', catalog: 'Task catalog', task: 'Task detail', runs: 'Runs & history', attempt: 'Attempt evidence', findings: 'Findings', discovery: 'Repository analysis', settings: 'Project settings', exploration: 'Exploration', automation: 'Local automation', compare: 'Compare attempts' };
+  const names = { connection: 'Connect application', overview: 'Overview', catalog: 'Task catalog', task: 'Task detail', runs: 'Runs & history', attempt: 'Attempt evidence', findings: 'Findings', discovery: 'Repository analysis', settings: 'Project settings', exploration: 'Exploration', automation: 'Local automation', compare: 'Compare attempts' };
   $('#page-name').textContent = names[route] ?? 'Overview';
   document.title = `${names[route] ?? 'Overview'} — Scout`;
   document.querySelectorAll('[data-nav]').forEach(link => { link.classList.remove('active'); link.removeAttribute('aria-current'); });
@@ -213,12 +213,13 @@ async function render() {
   $('#finding-count').textContent = state.attempts.reduce((sum, a) => sum + a.findings.filter(f => ['application', 'unresolved'].includes(f.kind)).length, 0);
   let html;
   try {
-    if (route === 'attempt') {
+    if (route === 'connection') html = connectionPage();
+    else if (route === 'attempt') {
       const key = decodeURIComponent(encodedId ?? '');
       detail = await api(`attempt?key=${encodeURIComponent(key)}`);
       if (epoch !== renderEpoch) return;
       html = attemptPage(key);
-    } else if (route === 'compare') { comparisonDetails = await Promise.all([...compareKeys].map(key => api(`attempt?key=${encodeURIComponent(key)}`))); if (epoch !== renderEpoch) return; html = comparisonPage(); } else html = ({ overview, catalog: catalogPage, runs: runsPage, findings: findingsPage, discovery: discoveryPage, settings: settingsPage, exploration: explorationPage, automation: automationPage, compare: comparisonPage })[route]?.() ?? (route === 'task' ? taskPage(decodeURIComponent(encodedId ?? '')) : overview());
+    } else if (route === 'compare') { comparisonDetails = await Promise.all([...compareKeys].map(key => api(`attempt?key=${encodeURIComponent(key)}`))); if (epoch !== renderEpoch) return; html = comparisonPage(); } else html = ({ connection: connectionPage, overview, catalog: catalogPage, runs: runsPage, findings: findingsPage, discovery: discoveryPage, settings: settingsPage, exploration: explorationPage, automation: automationPage, compare: comparisonPage })[route]?.() ?? (route === 'task' ? taskPage(decodeURIComponent(encodedId ?? '')) : overview());
     $('#main').dataset.page = route;
     $('#main').innerHTML = html;
     if (route === 'attempt') renderEvidence();
@@ -302,7 +303,8 @@ document.addEventListener('submit', async event => {
   const form = event.target; if (!(form instanceof HTMLFormElement)) return;
   event.preventDefault(); const values = Object.fromEntries(new FormData(form)); const submit = form.querySelector('[type="submit"]'); submit.disabled = true; const errorNode = form.querySelector('.form-error'); errorNode.textContent = '';
   try {
-    if (form.id === 'repository-scan-form') { submit.textContent = 'Scanning…'; await api('repository/scan', { directory: values.directory }); repositoryTab = 'sources'; }
+    if (form.id === 'connection-form') { const config = connectionValues(values); connectionReport = await api(event.submitter?.value === 'save' ? 'connection/save' : 'connection/validate', { config, digest: state.connection.digest }); connectionDraft = config; }
+    else if (form.id === 'repository-scan-form') { submit.textContent = 'Scanning…'; await api('repository/scan', { directory: values.directory }); repositoryTab = 'sources'; }
     else if (form.id === 'repository-analysis-form') { await api('repository/analyze', { focus: values.focus, answers: values.answers ?? '', maxFiles: Number(values.maxFiles) }); repositoryTab = 'plan'; }
     else if (form.id === 'repository-workspace-form') { await api('repository/workspace', { planId: form.dataset.plan, name: values.name, baseUrl: values.baseUrl, recommendationIds: [...repositorySelection] }); closeModal(); toast('Draft workspace created. Review its integration requirements.'); }
     else if (form.getAttribute('id') === 'retention-preview-form') { retentionReview = await api('retention/preview', {days: Number(values.days), passingOnly: values.passingOnly === 'on'}); modal('Review evidence removal', `<form id="retention-delete-form"><div class="dialog-body"><p>${retentionReview.entries.length} completed runs selected. Deletion permanently removes their screenshots, recordings, reports, and attempts. Export anything you need first.</p><div class="retention-list">${retentionReview.entries.map(e => `<p><code>${esc(e.id)}</code><br>${esc(e.kind)} · ${esc(e.outcome)} · ${date(e.recordedAt)}</p>`).join('') || '<p>No evidence matches this age and outcome.</p>'}</div><div class="field"><label for="delete-confirmation">Type DELETE to confirm</label><input id="delete-confirmation" name="confirmation" required pattern="DELETE" autocomplete="off"></div><div class="form-error" role="alert"></div></div><div class="dialog-footer"><button type="button" data-action="close-dialog">Cancel</button><button class="danger" type="submit" ${!retentionReview.entries.length ? 'disabled' : ''}>Delete listed evidence</button></div></form>`); }
