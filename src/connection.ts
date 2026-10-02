@@ -50,9 +50,11 @@ export function interpolate(value: unknown, variables: Record<string, unknown>, 
   if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, interpolate(v, variables)]));
   return value;
 }
+export function connectionTaskDigest(c: Connection, t: Task) { return digest({ ...c, checks: Object.fromEntries(t.checks.map(check => [`${t.id}/${check.id}`, c.checks[`${t.id}/${check.id}`]])) }); }
 export function connectionIssues(connection: Connection, tasks: Task[]) {
   const issues: string[] = [];
   for (const task of tasks.filter(t => !['archived', 'disabled'].includes(t.status))) {
+    if (task.setup.connectionDigest && task.setup.connectionDigest !== connectionTaskDigest(connection, task)) issues.push(`${task.id}: connection changed; review the task contract again.`);
     const role = task.setup.role;
     if (typeof role !== 'string' || !Object.hasOwn(connection.roles, role)) issues.push(`${task.id}: select a configured setup.role.`);
     if (connection.isolation === 'read-only' && task.effects.length) issues.push(`${task.id}: writes require per-attempt isolation.`);
@@ -77,7 +79,7 @@ export async function validateConnection(connection: Connection, tasks: Task[], 
 export function createAdapter(options: { connection: Connection; directory: string }): AppAdapter {
   const connection = parseConnection(options.connection);
   return { id: 'scout-http-connection', async prepare({ task, attemptId, signal, deferCleanup }) {
-    const issues = connectionIssues(connection, [task]); if (issues.length) throw new Error(issues.join('\n'));
+    const issues = connectionIssues(connection, [task]); if (task.status === 'approved' && task.setup.connectionDigest !== connectionTaskDigest(connection, task)) issues.push('Review the connection contract before execution.'); if (issues.length) throw new Error(issues.join('\n'));
     const variables = { attemptId, ...Object.fromEntries(Object.entries(task.data).map(([k, v]) => [`data.${k}`, v])) };
     const request = async (recipe: RequestRecipe, requestSignal = signal) => {
       const url = new URL(interpolate(recipe.path, variables, true), connection.baseUrl);

@@ -25,6 +25,7 @@ import { listLeases, releaseInspectedLease } from './leases.ts';
 import { retentionPreview, deleteReviewedEvidence } from './retention.ts';
 import type { RetentionEntry } from './retention.ts';
 import { createClip } from './media.ts';
+import { assertConnectionContract, completeTaskContract, exerciseTaskConnection } from './task-contracts.ts';
 import { detectFramework, generateNativeTests, approveNativeDraft, nativeState, runNativeTests } from './native-tests.ts';
 import { connectionState, parseConnection, saveConnection, validateConnection } from './connection.ts';
 import { createRepositoryReview } from './repository-review.ts';
@@ -108,7 +109,7 @@ export async function startReview(options: { projectPath: string; port?: number;
         const catalog = await loadCatalog(project.catalog);
         const data = await history(project.artifacts);
         const impact = await sourceImpact(catalog, project.sourceRoot ?? dirname(projectPath));
-        const tasks = catalog.tasks.map(task => { let executable = true; try { assertApproved(task); } catch { executable = false; }
+        const tasks = catalog.tasks.map(task => { let executable = true; try { assertApproved(task); assertConnectionContract(task, project.adapter.options.connection); } catch { executable = false; }
           return { ...task, digest: taskDigest(task), executable }; });
         const progress: unknown[] = [];
         if (active) {
@@ -173,7 +174,10 @@ export async function startReview(options: { projectPath: string; port?: number;
         active.controller.abort(new Error('Cancelled from review application.')); send(response, 200, { ok: true }); return;
       }
       await exclusive(async () => {
-        if (url.pathname === '/api/native/approve') {
+        if (url.pathname === '/api/contracts/save' || url.pathname === '/api/contracts/exercise') {
+          if (active || schedulerBusy) throw new HttpError(409, 'Wait for active work to finish.');
+          send(response, 200, url.pathname.endsWith('/save') ? await completeTaskContract(projectPath, value) : await exerciseTaskConnection(projectPath, value.id));
+        } else if (url.pathname === '/api/native/approve') {
           send(response, 200, await approveNativeDraft(meta, value.id, value.digest));
         } else if (url.pathname === '/api/native/generate' || url.pathname === '/api/native/run') {
           if (active || schedulerBusy) throw new HttpError(409, 'Wait for active work to finish.');
@@ -260,6 +264,7 @@ export async function startReview(options: { projectPath: string; port?: number;
           let task;
           if (url.pathname.endsWith('approve')) {
             if (!previous) throw new HttpError(404, 'Task not found.');
+            assertConnectionContract(previous, project.adapter.options.connection);
             task = approveTask(previous);
           } else {
             task = parseTask(value.task);

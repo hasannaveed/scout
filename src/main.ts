@@ -6,6 +6,7 @@ import { approveTask, assertApproved, loadCatalog, saveCatalog, selectTasks, tas
 import { workerAdapter, loadProject } from './project.ts';
 import { runSuite } from './suite.ts';
 import { checkCodexSetup } from './codex.ts';
+import { assertConnectionContract } from './task-contracts.ts';
 import { startReview } from './review.ts';
 import { discover } from './discovery.ts';
 import { scanRepository } from './repository.ts';
@@ -124,6 +125,7 @@ try {
         if (operation === 'show') console.log(JSON.stringify({ task, currentDigest: taskDigest(task) }, null, 2));
         else {
           if (values.digest !== taskDigest(task)) throw new Error('Provide the current --digest shown by catalog show after reviewing the task.');
+          assertConnectionContract(task, project.adapter.options.connection);
           catalog.tasks[catalog.tasks.indexOf(task)] = approveTask(task);
           await saveCatalog(project.catalog, catalog); console.log(`Approved ${task.id} at ${values.digest}.`);
         }
