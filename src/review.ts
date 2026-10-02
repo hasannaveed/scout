@@ -25,6 +25,7 @@ import { listLeases, releaseInspectedLease } from './leases.ts';
 import { retentionPreview, deleteReviewedEvidence } from './retention.ts';
 import type { RetentionEntry } from './retention.ts';
 import { createClip } from './media.ts';
+import { catalogProposals } from './catalog-proposals.ts';
 import { assertConnectionContract, completeTaskContract, exerciseTaskConnection } from './task-contracts.ts';
 import { detectFramework, generateNativeTests, approveNativeDraft, nativeState, runNativeTests } from './native-tests.ts';
 import { connectionState, parseConnection, saveConnection, validateConnection } from './connection.ts';
@@ -136,7 +137,7 @@ export async function startReview(options: { projectPath: string; port?: number;
       }
       if (request.method === 'GET' && url.pathname === '/api/repository/export') {
         response.setHeader('Content-Disposition', 'attachment; filename="scout-coverage-plan.json"');
-        send(response, 200, repository.export()); return;
+        send(response, 200, url.searchParams.has('id') ? await repository.historical(url.searchParams.get('id')!) : repository.export()); return;
       }
       if (request.method === 'GET' && url.pathname === '/api/attempt') {
         const key = url.searchParams.get('key') ?? '';
@@ -174,7 +175,18 @@ export async function startReview(options: { projectPath: string; port?: number;
         active.controller.abort(new Error('Cancelled from review application.')); send(response, 200, { ok: true }); return;
       }
       await exclusive(async () => {
-        if (url.pathname === '/api/contracts/save' || url.pathname === '/api/contracts/exercise') {
+        if (url.pathname === '/api/repository/proposals' || url.pathname === '/api/repository/apply') {
+          if (active || schedulerBusy) throw new HttpError(409, 'Wait for active work to finish.');
+          const catalog = await loadCatalog(project.catalog), plan = repository.export();
+          const proposals = catalogProposals(plan, repository.snapshot(), catalog);
+          if (url.pathname.endsWith('/apply')) {
+            if (value.planId !== plan.id || !Array.isArray(value.selected) || !value.selected.length) throw new Error('Review the current proposals before applying.');
+            const selected = value.selected.map((v: any) => { const p = proposals.find(p => p.id === v.id && p.proposalDigest === v.proposalDigest && p.previousDigest === v.previousDigest); if (!p) throw new Error('Proposal or task changed. Preview again.'); return p; });
+            if (project.sourceRoot !== plan.root) throw new Error('Open a workspace connected to this repository before applying catalog proposals.');
+            for (const p of selected) { const previous = catalog.tasks.find(t => t.id === p.id); if (previous) catalog.tasks[catalog.tasks.indexOf(previous)] = p.task; else catalog.tasks.push(p.task); await appendFile(join(meta, 'revisions.jsonl'), JSON.stringify({ at: new Date().toISOString(), action: p.kind, task: p.task, previous }) + '\n'); }
+            await saveCatalog(project.catalog, catalog); send(response, 200, { applied: selected.length });
+          } else send(response, 200, { planId: plan.id, proposals });
+        } else if (url.pathname === '/api/contracts/save' || url.pathname === '/api/contracts/exercise') {
           if (active || schedulerBusy) throw new HttpError(409, 'Wait for active work to finish.');
           send(response, 200, url.pathname.endsWith('/save') ? await completeTaskContract(projectPath, value) : await exerciseTaskConnection(projectPath, value.id));
         } else if (url.pathname === '/api/native/approve') {

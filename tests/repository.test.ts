@@ -128,7 +128,7 @@ test('repository jobs preserve results, reject stale reviews, cancel, and recove
   const restored = await createRepositoryReview(meta, root);
   assert.equal(restored.state().job?.status, 'interrupted'); assert.equal(restored.export().id, plan.id);
   await writeFile(join(root, 'new.go'), 'package main\nfunc main() {}'); await restored.scan(root);
-  assert.equal(restored.state().plan, undefined); await restored.close();
+  assert.equal(restored.state().plan?.id, plan.id); assert.equal(restored.state().stale, true); await restored.close();
 });
 
 test('repository API requires token, validates roots and source references, and exposes scan without executing code', async () => {
