@@ -12,7 +12,7 @@
     "cli": "node src/main.ts",
     "task": "node src/run-cli.ts",
     "check:fixture": "node src/cli.ts",
-    "test": "node --test tests/*.test.ts",
+    "test": "node --test tests/*.test.ts demo/commerce/store.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

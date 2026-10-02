@@ -73,10 +73,11 @@ export async function runNativeTests(meta: string, id: string, options: { timeou
   const runId = randomUUID(), directory = join(meta, 'native-runs', runId); await mkdir(directory, { recursive: true });
   const startedAt = new Date().toISOString(); await writeJsonAtomic(join(directory, 'result.json'), { runId, draftId: id, startedAt, status: 'running' });
   try {
-    const execution = await execute(['--test', '--test-reporter=tap', ...draft.files.map(f => join(meta, 'native', id, f.name))], draft.root, timeoutMs, options.signal);
+    const execution = await execute(['--test', '--test-reporter=tap', '--test-reporter-destination=stdout', '--test-reporter=junit', '--test-reporter-destination=' + join(directory, 'junit.xml'), ...draft.files.map(f => join(meta, 'native', id, f.name))], draft.root, timeoutMs, options.signal);
     const count = (name: string) => Number(new RegExp(`^# ${name} (\\d+)$`, 'm').exec(execution.output)?.[1] ?? 0);
     const passed = execution.code === 0 && !execution.stopped && !execution.truncated && count('tests') > 0 && count('pass') === count('tests') && !count('fail') && !count('skipped') && !count('todo');
     const result = { runId, draftId: id, startedAt, finishedAt: new Date().toISOString(), status: execution.stopped ? options.signal?.aborted ? 'cancelled' : 'timed_out' : passed ? 'passed' : 'failed', counts: { tests: count('tests'), passed: count('pass'), failed: count('fail'), skipped: count('skipped'), todo: count('todo') }, exitCode: execution.code, truncated: execution.truncated, digest: draft.digest, output: execution.output };
+    if (execution.stopped || execution.truncated || !count('tests')) await writeFile(join(directory, 'junit.xml'), `<?xml version="1.0"?><testsuites><testsuite name="Scout code tests" tests="1" failures="1"><testcase name="Run completion"><failure message="${result.status}">Run did not produce a complete test result. See result.json.</failure></testcase></testsuite></testsuites>`);
     await writeJsonAtomic(join(directory, 'result.json'), result); return result;
   } catch (error) { await writeJsonAtomic(join(directory, 'result.json'), { runId, draftId: id, startedAt, status: 'failed', error: String(error) }); throw error; }
 }

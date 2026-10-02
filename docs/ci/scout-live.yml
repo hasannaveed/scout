@@ -1,0 +1,41 @@
+# Template only. Requires a prepared Linux runner, supported Codex + bubblewrap,
+# local Codex login, browser installation and a reviewed Scout project.
+# Do not use this workflow to execute unreviewed pull-request code.
+name: Scout reviewed application
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Reviewed local project.json path
+        required: true
+      suite:
+        description: Approved suite ID
+        required: true
+permissions:
+  contents: read
+jobs:
+  scout:
+    runs-on: [self-hosted, linux, scout]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci
+      - name: Execute approved tasks
+        env:
+          SCOUT_PROJECT: ${{ inputs.project }}
+          SCOUT_SUITE: ${{ inputs.suite }}
+        run: node src/main.ts ci run --project "$SCOUT_PROJECT" --suite "$SCOUT_SUITE" --policy strict --output artifacts/ci
+      - name: Job summary
+        if: always()
+        run: test ! -f artifacts/ci/summary.md || cat artifacts/ci/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: scout-browser-evidence
+          path: artifacts/ci/
+          retention-days: 7
+          if-no-files-found: ignore

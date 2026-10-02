@@ -27,12 +27,15 @@ npm run dev
 
 Open **http://127.0.0.1:4310**. This is the testing tool's review application; the product fixture is a separate website.
 
+- **Projects:** create, open and switch local workspaces without restarting the UI.
+- **Connect application:** configure test URLs, roles/session files, isolated setup/reset and read-only outcome checks; complete browser task contracts before approval.
+- **Code tests:** generate Node tests from recommendations, review their exact code, approve and execute with bounded runtime and saved results.
 - **Overview:** real saved results, catalog readiness, recent activity, and evidence findings. Harness checks and exploration cases are excluded from task-completion pass rates.
 - **Task catalog:** create/edit tasks, inspect private checks and setup, approve the displayed revision, and organize suites. Edits invalidate approval; stale edits are rejected.
 - **Runs & history:** choose a reviewed task or suite, adjust budgets/recording retention, execute, inspect progress, cancel, and compare two preserved attempts.
 - **Evidence:** inspect phase-filtered actions, linked screenshots, recordings and approximate synchronized event markers. Render a short clip or download a complete `tar.gz` evidence bundle or recording.
 - **Findings:** inspect functional findings and append separate UX observations. Add review dispositions without changing execution evidence, or draft a regression task linked to an attempt/event.
-- **Discovery:** perform a bounded, read-only scan of UI labels in HTML/JSX/TSX/Vue/Svelte files beside the project file. Review source locations/fingerprints, draft tasks, defer or reject proposals. Optionally ask Codex to propose goals, checks, and roles from source excerpts. Proposals remain unapproved; source-change notices flag impacted tasks.
+- **Discovery:** analyze local repositories across frontend, backend, schemas and permissions; review evidence-linked recommendations, clarify requirements, preserve plan history, and preview incremental catalog proposals.
 - **Exploration:** review bounded scopes, let Codex select cases, inspect each case and omitted coverage, or run the fixture harness without model calls.
 - **Automation:** opt into recurring/source-triggered runs, pause them, and inspect quarantined resource leases.
 - **Settings:** configure profiles, masks, concurrency/retries, hook deadlines, token limits and cost rates, manage evidence retention, run preflight, and recover interrupted attempts.
@@ -189,3 +192,5 @@ Implementation references: [Node.js TypeScript execution](https://nodejs.org/api
 ## Ecommerce pilot
 
 The SQLite-backed Fieldwork demo covers customer login, cart and checkout, persisted orders, inventory management and role restrictions. Open `demo/commerce/project.json` in the project library, or run `node demo/commerce/server.ts` for the standalone store. See [pilot instructions](demo/commerce/README.md) for accounts, isolated data, guided HTTP setup and the live Codex acceptance command.
+
+CI usage and inactive GitHub Actions templates are documented in [execution](docs/execution.md). Run `npm run cli -- ci run --project fixture/project.json --task products.success --harness --output artifacts/ci` for a local report with JUnit and linked browser evidence.

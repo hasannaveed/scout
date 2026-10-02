@@ -1,10 +1,10 @@
 # Implementation against SPEC.md
 
-The requested local-first build uses Codex and the bundled product fixture, as confirmed by the project owner. The previously deferred local execution, exploration, discovery, and evidence features are implemented.
+The local-first build uses Codex, the bundled product fixture, and the owner-approved SQLite ecommerce pilot. The previously deferred local execution, exploration, discovery, and evidence features are implemented.
 
 | Area | Implemented |
 | --- | --- |
-| Project setup | Non-overwriting CLI initializer, reference adapter, settings, preflight |
+| Project setup | Non-overwriting initializer, project library/switching, guided HTTP connections, role/session configuration, setup/reset and verifier validation |
 | Catalog | Create/edit, strict validation, digest-bound approval, stale-edit rejection, suites, revision log |
 | Discovery | Local repository onboarding; multi-language source inventory; multi-pass Codex analysis across UI/backend/schemas/authorization/tests; evidence-linked coverage plans, clarification/reanalysis, persisted review, cancellation, exports and separate draft-workspace generation; legacy UI-label scan retained |
 | Execution | Codex and separately labeled fixture harness, worker processes, parallel-safe adapter opt-in, account leases, controlled retries, cancellation, live evidence |
@@ -32,16 +32,20 @@ Adapters remain trusted code inside bounded child processes. Process-group termi
 
 Visual masks cover configured screen rectangles, not automatically detected secrets. Screenshots are masked before persistence and model observation. Raw recordings temporarily exist in a private directory until finalization; they are denied by the review server and exports and removed during dead-owner recovery. Use synthetic test data.
 
-Repository analysis reads bounded source windows and reports omitted files and unresolved requirements. It recommends browser, API, integration, unit, and manual cases; only browser cases become Scout task drafts. Generated adapter scaffolds still require app-specific implementation. It does not guarantee exhaustive understanding of an arbitrary codebase. See [repository analysis](repository-analysis.md).
+Repository analysis reads bounded source windows and reports omitted files and unresolved requirements. It recommends browser, API, integration, unit, and manual cases; only browser cases become Scout task drafts. Browser contracts can be completed through guided HTTP setup and outcome mappings; complex protocols still need custom adapters. API/unit/integration recommendations can generate reviewed executable Node tests when the repository uses node:test. It does not guarantee exhaustive understanding of an arbitrary codebase. See [repository analysis](repository-analysis.md).
 
 Source triggers operate while the local review process is running (or via explicit CLI ticks). Discovery and source hashing are bounded; no installation commands or repository scripts run during scans. Video timeline seeks remain approximate.
 
 ## Intentionally outside this build
 
-Additional model providers and hosted/team services are excluded by the owner's **Codex-only, local** decision. A separate real application's business rules and credentials were not fabricated: the owner selected the fixture as the initial application. License, public product name, and contribution policy remain project-owner decisions before public release; they do not block local use.
+Additional model providers and hosted/team services are excluded by the owner's **Codex-only, local** decision. The ecommerce pilot follows the owner-approved demo rules. Connecting another application still requires its actual business rules, setup/reset mechanism and test-account configuration. Scout is the provisional name. License, final public name, and contribution policy remain project-owner decisions before public release; they do not block local use.
 
 ## Repository-to-execution milestones (2026-10-02)
 
 Guided HTTP connections, completed browser contracts, reviewed executable Node tests, incremental source plans/catalog proposals, and an in-app project library are implemented. Connections remain explicit about app-specific setup/reset and read-only outcome requirements. Native generation currently supports an existing Node test runner; other frameworks are reported as unsupported. Incremental dependency detection is conservative and does not claim full semantic coverage.
 
 The new Fieldwork pilot uses SQLite, authenticated customer/admin sessions, products, cart, transactional idempotent checkout, persisted orders, owner-scoped access and independent database verification. All four independent Codex browser goals passed in run `2d9f2492-0c61-4c06-afb3-7217eb674601` on 2026-10-02 with Codex 0.160.0. The installed-runtime offline isolation tests passed before enabling this version. Automated browser/API/store checks also cover incorrect final-state rejection, quantity limits, rollback, persistence across reopen, and namespace cleanup. This is one acceptance run, not a statistically measured reliability guarantee.
+
+CI packaging now provides strict/default and explicit last-attempt policies, JSON/JUnit/Markdown reports, nonzero failure exits, and bundled run evidence. GitHub Actions examples are inactive templates under `docs/ci`; no remote was connected or workflow executed. Code-test runs also write Node JUnit reports and a failing completion report for timeouts or missing results.
+
+Final milestone regression: 78 automated tests passed with no skips, including the installed Codex isolation check. A separate live repository-analysis pass against Fieldwork produced an evidence-linked plan, then Codex generated `cart-boundaries.test.mjs`. After code review and digest approval, its real assertions passed in native run `9c01129f-2931-461c-b450-9b4c48949b64`; they exercise malformed quantities/IDs, cumulative stock, empty stock, unchanged inventory and separate customer carts. Source plans, generated code, approval and results are saved in ignored local artifacts. This supplements deterministic generation tests and does not establish exhaustive coverage.

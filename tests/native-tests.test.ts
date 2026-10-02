@@ -35,7 +35,8 @@ test('native execution preserves assertion failures, stops runaway tests, and bl
   assert.equal((await runNativeTests(s.meta, failed.id)).status, 'failed');
   const hung = await generateNativeTests(s.meta, s.plan, ['total'], { provider: 'codex' }, { modelFactory: s.factory(s.code + '\nsetInterval(() => {}, 1000);') });
   await approveNativeDraft(s.meta, hung.id, hung.digest);
-  assert.equal((await runNativeTests(s.meta, hung.id, { timeoutMs: 100 })).status, 'timed_out');
+  const timed = await runNativeTests(s.meta, hung.id, { timeoutMs: 100 }); assert.equal(timed.status, 'timed_out');
+  assert.match(await readFile(join(s.meta, 'native-runs', timed.runId, 'junit.xml'), 'utf8'), /failures="1"/);
   const blocked = await generateNativeTests(s.meta, s.plan, ['total'], { provider: 'codex' }, { modelFactory: s.factory(s.code, ['Need reset endpoint']) });
   await assert.rejects(approveNativeDraft(s.meta, blocked.id, blocked.digest), /requirements/);
   await writeFile(join(s.root, 'package.json'), JSON.stringify({ devDependencies: { vitest: '*' } }));

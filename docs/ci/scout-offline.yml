@@ -1,0 +1,33 @@
+# Template only. Copy to .github/workflows/ when a remote is connected.
+# Action inputs: https://github.com/actions/setup-node and https://github.com/actions/upload-artifact
+name: Scout offline validation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run typecheck
+      - run: npm test
+      - name: Run reviewed fixture contract
+        run: node src/main.ts ci run --project fixture/project.json --task products.success --harness --policy strict --output artifacts/ci
+      - name: Job summary
+        if: always()
+        run: test ! -f artifacts/ci/summary.md || cat artifacts/ci/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: scout-offline-evidence
+          path: artifacts/ci/
+          retention-days: 7
+          if-no-files-found: ignore

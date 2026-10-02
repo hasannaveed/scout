@@ -7,6 +7,9 @@ import { workerAdapter, loadProject } from './project.ts';
 import { runSuite } from './suite.ts';
 import { checkCodexSetup } from './codex.ts';
 import { assertConnectionContract } from './task-contracts.ts';
+import { runCI, writeCIReport } from './ci.ts';
+import type { GatePolicy } from './ci.ts';
+import { approveNativeDraft, generateNativeTests, readNativeDraft, runNativeTests } from './native-tests.ts';
 import { startReview } from './review.ts';
 import { discover } from './discovery.ts';
 import { scanRepository } from './repository.ts';
@@ -22,6 +25,9 @@ import { tickSchedules } from './schedules.ts';
 
 const usage = `Usage:
   npm run dev
+  npm run cli -- ci run --project <project.json> (--task <id> | --suite <id>) --output <directory> [--policy strict|last-attempt] [--harness]
+  npm run cli -- ci report --directory <run-directory> --output <directory> [--policy strict|last-attempt]
+  npm run cli -- native generate|show|approve|run --project <project.json> [--plan <coverage-plan.json>] [--ids <comma-separated>] [--id <draft-id>] [--digest <reviewed-digest>]
   npm run cli -- review --project <project.json> [--port 4310]
   npm run cli -- init --directory <new-project-directory>
   npm run cli -- repository scan|analyze --project <project.json> --directory <repository> [--max-files 80] [--focus <text>] [--answers-file <file>] [--output <file>]
@@ -42,13 +48,24 @@ Catalog validation and review do not execute the adapter or start a model.`;
 
 try {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
-    scope: { type: 'string' }, harness: { type: 'boolean' }, project: { type: 'string' }, task: { type: 'string' }, suite: { type: 'string' }, digest: { type: 'string' },
+    id: { type: 'string' }, ids: { type: 'string' }, plan: { type: 'string' }, policy: { type: 'string' }, scope: { type: 'string' }, harness: { type: 'boolean' }, project: { type: 'string' }, task: { type: 'string' }, suite: { type: 'string' }, digest: { type: 'string' },
     'max-files': { type: 'string' }, focus: { type: 'string' }, 'answers-file': { type: 'string' }, output: { type: 'string' },
     directory: { type: 'string' }, port: { type: 'string' }, help: { type: 'boolean' },
   } });
   const [command, operation] = positionals;
   if (values.help || !command) console.log(usage);
-  else if (command === 'init') {
+  else if (command === 'ci') {
+    if (!values.output) throw new Error('Provide --output <CI report directory>.');
+    const policy = (values.policy ?? 'strict') as GatePolicy; if (!['strict', 'last-attempt'].includes(policy)) throw new Error('Use strict or last-attempt failure policy.');
+    const controller = new AbortController(), cancel = () => controller.abort(); process.once('SIGINT', cancel); process.once('SIGTERM', cancel);
+    try {
+      let report;
+      if (operation === 'run') { if (!values.project) throw new Error('Provide --project.'); report = await runCI({ projectPath: values.project, task: values.task, suite: values.suite, harness: values.harness, output: values.output, policy, signal: controller.signal }); }
+      else if (operation === 'report') { if (!values.directory) throw new Error('Provide --directory <run-directory>.'); report = await writeCIReport(resolve(values.output), JSON.parse(await readFile(join(values.directory, 'summary.json'), 'utf8')), policy, undefined, resolve(values.directory)); }
+      else throw new Error('Use ci run or ci report.');
+      console.log(JSON.stringify(report, null, 2)); process.exitCode = report.gate.passed ? 0 : 1;
+    } finally { process.off('SIGINT', cancel); process.off('SIGTERM', cancel); }
+  } else if (command === 'init') {
     if (!values.directory) throw new Error('Provide --directory <new-project-directory>.');
     console.log(`Project created: ${await initProject(values.directory)}`);
     console.log('Configure the adapter and review the draft task before execution.');
@@ -62,7 +79,19 @@ try {
     if (!values.project) throw new Error('Provide --project <project.json>.');
     const project = await loadProject(values.project);
     const catalog = await loadCatalog(project.catalog);
-    if (command === 'review') {
+    if (command === 'native') {
+      const meta = join(project.artifacts, '.review');
+      if (operation === 'generate') {
+        if (!values.plan || !values.ids) throw new Error('Provide --plan and --ids.');
+        const plan = JSON.parse(await readFile(values.plan, 'utf8')); console.log(JSON.stringify(await generateNativeTests(meta, plan, values.ids.split(','), project.agent, { signal: AbortSignal.timeout(900000) }), null, 2));
+      } else {
+        if (!values.id) throw new Error('Provide --id.');
+        if (operation === 'show') console.log(JSON.stringify(await readNativeDraft(meta, values.id), null, 2));
+        else if (operation === 'approve') { if (!values.digest) throw new Error('Provide the reviewed --digest.'); console.log(JSON.stringify(await approveNativeDraft(meta, values.id, values.digest), null, 2)); }
+        else if (operation === 'run') { const controller = new AbortController(), cancel = () => controller.abort(); process.once('SIGINT', cancel); process.once('SIGTERM', cancel); try { const result = await runNativeTests(meta, values.id, { signal: controller.signal }); if (values.output) await writeJsonAtomic(resolve(values.output), result); console.log(JSON.stringify(result, null, 2)); process.exitCode = result.status === 'passed' ? 0 : 1; } finally { process.off('SIGINT', cancel); process.off('SIGTERM', cancel); } }
+        else throw new Error('Use native generate, show, approve or run.');
+      }
+    } else if (command === 'review') {
       const port = Number(values.port ?? 4310);
       if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Use a valid port.');
       const fixtureModule = fileURLToPath(new URL('../fixture/adapter.ts', import.meta.url));

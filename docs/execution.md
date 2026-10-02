@@ -62,3 +62,17 @@ npm run cli -- schedule tick --project fixture/project.json
 ## Evidence storage
 
 Settings → Manage evidence storage previews finalized top-level runs older than the selected age. Passing-only is the default and excludes exploratory sessions, which have no blanket pass. A second screen lists exact directories and requires typing `DELETE`. A changed or expired preview is rejected. Active/unfinished runs, metadata, and leases are excluded. Deletion removes full runs and their attempts/media; append-only deletion metadata remains under `.review/deletions.jsonl`. Export evidence before deletion. No automatic background purge runs.
+
+## CI commands and reports
+
+`node src/main.ts ci run --project fixture/project.json --task products.success --harness --output artifacts/ci` runs the existing approved fixture task without a model. Omit `--harness` and select an approved application task/suite to run Codex. No CI command approves or generates browser task contracts automatically.
+
+The output directory contains `report.json`, `junit.xml`, `summary.md`, and an `evidence/` directory with ordinary Scout reports, screenshots and retained recordings. Exit code 0 means the selected gate passed; 1 means the gate failed, including setup failure; 2 means command arguments were invalid. Empty selection, unattempted/cancelled/interrupted tasks, and uncertain cleanup always fail.
+
+`--policy strict` is the default and fails if any attempt failed. `--policy last-attempt` permits a successful retry for an otherwise completed task; original failures remain in JUnit and evidence, and retried tasks are listed explicitly. It never excuses uncertain cleanup or incomplete runs. Export an existing suite with `ci report --directory <run-directory> --output <report-directory>`; that export references the original evidence rather than copying it.
+
+The inactive templates under `docs/ci/` can be copied to `.github/workflows/` after connecting a remote. The offline template runs infrastructure checks; the live template is manual-only and expects a prepared Linux runner with local Codex authentication. Neither template is installed or run remotely by this build. Action usage follows the official [setup-node](https://github.com/actions/setup-node), [checkout](https://github.com/actions/checkout), and [upload-artifact](https://github.com/actions/upload-artifact) documentation.
+
+## Code-test CLI
+
+Use `native generate --project <project.json> --plan <coverage-plan.json> --ids <recommendation-ids>`, then `native show --project <project.json> --id <draft-id>`. Review the saved source and requirements before `native approve ... --digest <displayed-digest>`. `native run ...` executes only a current approved draft, emits structured results and returns nonzero unless all tests passed. Each run also writes Node's JUnit report under `artifacts/.review/native-runs/<run-id>/`; timeout/cancellation can leave that reporter file incomplete, so `result.json` remains authoritative. Generated imports and approvals refer to the local repository; regenerate and review if moving the project to another checkout.
