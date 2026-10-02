@@ -49,3 +49,7 @@ Recovered suites stop and cannot be labeled all-passed. Remaining tasks stay una
 ## Expanded local workflows
 
 See [execution operations](execution.md) for approved exploration scopes, adaptive case selection, local schedules/source triggers, worker deadlines, account leases, retries, profile/privacy settings, token/cost accounting, and evidence storage. The Findings UX tab includes rule-based observations with event references, confidence, severity, and suggestions; these do not alter functional verdicts. Discovery offers optional Codex proposals in addition to the source-label scanner. Render an actual recording clip from any finalized attempt with a retained video.
+
+## Project library
+
+Open **Projects** (or the workspace name) to open an existing project.json or create a new draft directory. Generated repository workspaces are registered automatically and have an **Open workspace** button. Switching keeps the same local server URL, changes the active catalog/settings/history, and rotates the mutation token. Active execution, cleanup, or repository analysis blocks switching. Inactive project schedules do not run in this server. Removing a library entry does not delete project files. The library persists alongside the original review workspace's metadata.
