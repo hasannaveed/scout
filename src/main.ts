@@ -10,7 +10,7 @@ import { assertConnectionContract } from './task-contracts.ts';
 import { runCI, writeCIReport } from './ci.ts';
 import type { GatePolicy } from './ci.ts';
 import { approveNativeDraft, generateNativeTests, readNativeDraft, runNativeTests } from './native-tests.ts';
-import { startReview } from './review.ts';
+import { startWorkbench as startReview } from './workbench.ts';
 import { discover } from './discovery.ts';
 import { scanRepository } from './repository.ts';
 import { analyzeRepository } from './repository-analysis.ts';
@@ -46,7 +46,9 @@ const usage = `Usage:
 Project paths are resolved relative to the project file. Adapter modules are trusted local code.
 Catalog validation and review do not execute the adapter or start a model.`;
 
-try {
+if (process.argv.includes('--json')) {
+  await (await import('./agent-cli.ts')).runAgentCLI(process.argv.slice(2));
+} else try {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     id: { type: 'string' }, ids: { type: 'string' }, plan: { type: 'string' }, policy: { type: 'string' }, scope: { type: 'string' }, harness: { type: 'boolean' }, project: { type: 'string' }, task: { type: 'string' }, suite: { type: 'string' }, digest: { type: 'string' },
     'max-files': { type: 'string' }, focus: { type: 'string' }, 'answers-file': { type: 'string' }, output: { type: 'string' },
@@ -169,6 +171,7 @@ try {
       else console.log('Project, catalog, version, and isolated startup checks passed. Account access and app setup are checked during execution.');
     } else if (command === 'run') {
       const tasks = selectTasks(catalog, { task: values.task, suite: values.suite });
+      tasks.forEach(task => assertConnectionContract(task, project.adapter.options.connection));
       const adapter = workerAdapter(project);
       const controller = new AbortController();
       const cancel = () => controller.abort(new Error('Cancelled by user.'));

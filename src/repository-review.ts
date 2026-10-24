@@ -1,7 +1,7 @@
 import { basename, join } from 'node:path';
 import { mkdir } from 'node:fs/promises';
 import { mergeAnalysis, sourceChanges } from './incremental-analysis.ts';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { readJson } from './history.ts';
 import { writeJsonAtomic } from './storage.ts';
 import { readExcerpt, scanRepository } from './repository.ts';
@@ -18,11 +18,12 @@ export async function createRepositoryReview(meta: string, defaultRoot: string, 
   let saved: Saved = await readJson(path) ?? {};
   let active: { controller: AbortController; done: Promise<void> } | undefined;
   if (saved.job?.status === 'running') { saved.job.status = 'interrupted'; saved.job.error = 'Scout restarted before analysis finished. The previous completed plan is preserved; start a new analysis to continue.'; await writeJsonAtomic(path, saved); }
+  const revision = () => createHash('sha256').update(JSON.stringify(saved)).digest('hex');
   const persist = () => writeJsonAtomic(path, saved);
   const archive = async () => { if (!saved.plan) return; await mkdir(join(meta, 'plans'), { recursive: true }); await writeJsonAtomic(join(meta, 'plans', saved.plan.id + '.json'), saved.plan); saved.history = [...(saved.history ?? []).filter(p => p.id !== saved.plan!.id), { id: saved.plan.id, createdAt: saved.plan.createdAt }]; };
   const idle = () => { if (active) throw new Error('Cancel or finish the current repository analysis first.'); };
   return {
-    state() { return { ...saved, planSnapshot: undefined, defaultRoot, snapshot: saved.snapshot ? { ...saved.snapshot, files: saved.snapshot.files.map(({ signals: _, ...file }) => file) } : undefined,
+    state() { return { ...saved, revision: revision(), planSnapshot: undefined, defaultRoot, snapshot: saved.snapshot ? { ...saved.snapshot, files: saved.snapshot.files.map(({ signals: _, ...file }) => file) } : undefined,
       plan: saved.plan ? { ...saved.plan, excerpts: saved.plan.excerpts.map(({ text: _, ...excerpt }) => excerpt) } : undefined }; },
     async source(id: string, line: number) {
       if (!saved.snapshot) throw new Error('Scan a repository first.');
@@ -35,8 +36,14 @@ export async function createRepositoryReview(meta: string, defaultRoot: string, 
       else { const baseline = saved.planSnapshot ?? saved.snapshot; if (baseline) saved.changes = sourceChanges(baseline, snapshot); saved.planSnapshot ??= saved.snapshot; saved.snapshot = snapshot; saved.stale = Boolean(saved.plan && saved.plan.repositoryFingerprint !== snapshot.fingerprint); }
       await persist(); return this.state();
     },
-    async start(value: { focus?: string; answers?: string; maxFiles?: number; full?: boolean }, agent: CodexConfig) {
-      idle(); if (!saved.snapshot) throw new Error('Scan a repository first.');
+    async answers(value: { answers: string; revision: string }) {
+      idle(); if (value.revision !== revision()) throw new Error('Repository review changed. Reload before saving answers.');
+      if (typeof value.answers !== 'string' || value.answers.length > 12000) throw new Error('Use at most 12,000 characters for answers.');
+      saved.answers = value.answers; saved.stale = Boolean(saved.plan && saved.plan.answers !== value.answers); await persist(); return this.state();
+    },
+    async start(value: { focus?: string; answers?: string; maxFiles?: number; full?: boolean; revision?: string }, agent: CodexConfig) {
+      idle(); if (value.revision !== undefined && value.revision !== revision()) throw new Error('Repository review changed. Reload before analysis.');
+      if (!saved.snapshot) throw new Error('Scan a repository first.');
       if ((value.focus !== undefined && (typeof value.focus !== 'string' || value.focus.length > 4000)) || (value.answers !== undefined && (typeof value.answers !== 'string' || value.answers.length > 12000))) throw new Error('Use at most 4,000 characters for focus and 12,000 for answers.');
       const maxFiles = value.maxFiles ?? 80;
       if (!Number.isInteger(maxFiles) || maxFiles < 8 || maxFiles > 160) throw new Error('Choose an analysis budget between 8 and 160 files.');

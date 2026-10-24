@@ -13,7 +13,8 @@
     "task": "node src/run-cli.ts",
     "check:fixture": "node src/cli.ts",
     "test": "node --test tests/*.test.ts demo/commerce/store.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "scout": "node src/scout.ts"
   },
   "dependencies": {
     "ffmpeg-static": "^5.3.0",
@@ -25,5 +26,8 @@
   },
   "allowScripts": {
     "ffmpeg-static@5.3.0": true
+  },
+  "bin": {
+    "scout": "./src/scout.ts"
   }
 }

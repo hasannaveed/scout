@@ -1,5 +1,6 @@
+import { createReviewJobs } from './review-jobs.ts';
 import { createServer } from 'node:http';
-import { RevisionConflict, saveTaskRevision } from './project-operations.ts';
+import { RevisionConflict, revisionDigest, saveTaskRevision } from './project-operations.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createReadStream } from 'node:fs';
 import { access, appendFile, mkdir, readFile, readdir, stat } from 'node:fs/promises';
@@ -65,12 +66,13 @@ async function file(request: IncomingMessage, response: ServerResponse, path: st
   stream.on('error', () => response.destroy()); response.on('close', () => stream.destroy()); stream.pipe(response);
 }
 
-export async function startReview(options: { projectPath: string; port?: number; driverFactory?: () => ScriptedDriver; repositoryAnalyzer?: typeof analyzeRepository }) {
+export async function startReview(options: { projectPath: string; port?: number; driverFactory?: () => ScriptedDriver; repositoryAnalyzer?: typeof analyzeRepository; onShutdown?: () => void; onProjectChange?: (path: string) => Promise<void> }) {
   let projectPath = resolve(options.projectPath);
   let driverFactory = options.driverFactory;
   const initial = await loadProject(projectPath);
   await mkdir(initial.artifacts, { recursive: true });
   let meta = join(initial.artifacts, '.review'); await mkdir(meta, { recursive: true });
+  let jobs = await createReviewJobs(meta);
   let repository = await createRepositoryReview(meta, initial.sourceRoot ?? dirname(projectPath), options.repositoryAnalyzer);
   const library = await createProjectLibrary(join(meta, 'projects.json'), projectPath);
   let scopesPath = join(dirname(projectPath), 'scopes.json'), schedulesPath = join(meta, 'schedules.json');
@@ -101,6 +103,8 @@ export async function startReview(options: { projectPath: string; port?: number;
         await file(request, response, join(webRoot, url.pathname === '/' ? 'index.html' : url.pathname.slice(1))); return;
       }
       if (request.method === 'GET' && url.pathname === '/favicon.ico') { response.writeHead(204).end(); return; }
+      if (request.headers['x-scout-project'] && request.headers['x-scout-project'] !== projectPath) throw new HttpError(409, 'Project changed. Reload before making changes.');
+      if (request.method === 'GET' && url.pathname === '/api/identity') { send(response, 200, { version: 1, projectPath, pid: process.pid, token }); return; }
       const requestProjectPath = projectPath;
       const project = await loadProject(projectPath);
       if (request.method === 'GET' && url.pathname.startsWith('/artifacts/')) {
@@ -111,6 +115,7 @@ export async function startReview(options: { projectPath: string; port?: number;
         if (extname(path) === '.html') response.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
         await file(request, response, path); return;
       }
+      if (request.method === 'GET' && url.pathname === '/api/jobs') { send(response, 200, { jobs: jobs.list() }); return; }
       if (request.method === 'GET' && url.pathname === '/api/state') {
         const catalog = await loadCatalog(project.catalog);
         const data = await history(project.artifacts);
@@ -133,9 +138,9 @@ export async function startReview(options: { projectPath: string; port?: number;
         const attempts = data.attempts.map(({ key, updatedAt, result }) => { const { events, ...summary } = result;
           return { key, updatedAt, ...summary, eventCount: events.length, durationMs: events.at(-1)?.elapsedMs ?? 0, thumbnail: events.findLast(event => event.screenshot)?.screenshot }; });
         const scopes = (await loadScopes(scopesPath)).map(scope => { let error; try { resolveScope(scope, catalog); } catch (e) { error = (e as Error).message; } return { ...scope, digest: scopeDigest(scope), executable: !error, error }; });
-        send(response, 200, { token, project, scopes, schedules: await readSchedules(schedulesPath), leases: await listLeases(join(project.artifacts, '.leases')), sourceImpact: impact, catalog: { ...catalog, tasks }, ...data, attempts, annotations: await annotations(), automatedUX: data.attempts.flatMap(a => analyzeUX(a.result).map(f => ({ ...f, attemptId: a.result.attemptId, key: a.key }))),
+        send(response, 200, { token, project, scopes, schedules: await readSchedules(schedulesPath), leases: await listLeases(join(project.artifacts, '.leases')), sourceImpact: impact, catalog: { ...catalog, tasks, suites: catalog.suites.map(suite => ({ ...suite, digest: revisionDigest(suite) })) }, ...data, attempts, annotations: await annotations(), automatedUX: data.attempts.flatMap(a => analyzeUX(a.result).map(f => ({ ...f, attemptId: a.result.attemptId, key: a.key }))),
           active: active ? { id: active.id, startedAt: active.startedAt, selection: active.selection, cancelling: active.controller.signal.aborted } : null,
-          progress, lastJob, library: { current: projectPath, entries: library.list() }, native: { ...await nativeState(meta), framework: await detectFramework(repository.state().plan?.root ?? project.sourceRoot ?? dirname(projectPath)), recommendations: (repository.state().plan ?? await readJson(join(dirname(projectPath), 'coverage-plan.json')))?.recommendations ?? [] }, connection: await connectionState(projectPath), repository: repository.state(), discovery: (await readJson(join(meta, 'discovery.json')))?.candidates ?? [], harnessAvailable: Boolean(driverFactory), warnings: data.warnings }); return;
+          progress, lastJob, jobs: jobs.list(), library: { current: projectPath, entries: library.list() }, native: { ...await nativeState(meta), framework: await detectFramework(repository.state().plan?.root ?? project.sourceRoot ?? dirname(projectPath)), recommendations: (repository.state().plan ?? await readJson(join(dirname(projectPath), 'coverage-plan.json')))?.recommendations ?? [] }, connection: await connectionState(projectPath), repository: repository.state(), discovery: (await readJson(join(meta, 'discovery.json')))?.candidates ?? [], harnessAvailable: Boolean(driverFactory), warnings: data.warnings }); return;
       }
       if (request.method === 'GET' && url.pathname === '/api/repository/source') {
         send(response, 200, await repository.source(url.searchParams.get('id') ?? '', Number(url.searchParams.get('line') ?? 1))); return;
@@ -175,12 +180,17 @@ export async function startReview(options: { projectPath: string; port?: number;
       }
       if (request.method !== 'POST') throw new HttpError(404, 'Page not found.');
       const value = await body(request);
+      if (url.pathname === '/api/shutdown') {
+        if (!options.onShutdown) throw new Error('Stop this foreground server with Ctrl+C.');
+        send(response, 202, { stopping: true }); setImmediate(options.onShutdown); return;
+      }
       if (url.pathname === '/api/cancel') {
         if (!active) throw new HttpError(409, 'No active run.');
+        if (value.id && value.id !== active.id) throw new HttpError(409, 'Active job changed. Read status before cancelling.');
         active.controller.abort(new Error('Cancelled from review application.')); send(response, 200, { ok: true }); return;
       }
       await exclusive(async () => {
-        if (requestProjectPath !== projectPath) throw new HttpError(409, 'Project changed. Reload before making changes.');
+        if (requestProjectPath !== projectPath || (request.headers['x-scout-project'] && request.headers['x-scout-project'] !== projectPath)) throw new HttpError(409, 'Project changed. Reload before making changes.');
         if (url.pathname === '/api/projects/create' || url.pathname === '/api/projects/register' || url.pathname === '/api/projects/open' || url.pathname === '/api/projects/remove') {
           if (active || schedulerBusy || repository.state().job?.status === 'running') throw new HttpError(409, 'Finish active runs and analysis before changing projects.');
           if (url.pathname.endsWith('/remove')) { await library.remove(value.path, projectPath); send(response, 200, { ok: true }); }
@@ -188,8 +198,9 @@ export async function startReview(options: { projectPath: string; port?: number;
             const entry = url.pathname.endsWith('/create') ? await library.create(value.directory) : await library.register(value.path);
             if (!url.pathname.endsWith('/register')) {
               const next = await loadProject(entry.path), nextMeta = join(next.artifacts, '.review'); await mkdir(nextMeta, { recursive: true });
+              await options.onProjectChange?.(entry.path);
               const nextRepository = await createRepositoryReview(nextMeta, next.sourceRoot ?? dirname(entry.path), options.repositoryAnalyzer);
-              await repository.close(); repository = nextRepository; projectPath = entry.path; meta = nextMeta;
+              await repository.close(); repository = nextRepository; jobs = await createReviewJobs(nextMeta); projectPath = entry.path; meta = nextMeta;
               scopesPath = join(dirname(projectPath), 'scopes.json'); schedulesPath = join(meta, 'schedules.json');
               driverFactory = projectPath === resolve(options.projectPath) ? options.driverFactory : next.adapter.module === fileURLToPath(new URL('../fixture/adapter.ts', import.meta.url)) ? (await import('../fixture/harness.ts')).scriptedProductDriver : undefined;
               lastJob = undefined; deletionPreview = undefined; token = randomBytes(32).toString('hex');
@@ -226,9 +237,12 @@ export async function startReview(options: { projectPath: string; port?: number;
           send(response, 200, url.pathname.endsWith('/save') ? await saveConnection(projectPath, value.config, value.digest) : await validateConnection(parseConnection(value.config), (await loadCatalog(project.catalog)).tasks, dirname(projectPath)));
         } else if (url.pathname === '/api/repository/scan') {
           send(response, 200, await repository.scan(value.directory));
+        } else if (url.pathname === '/api/repository/answers') {
+          send(response, 200, await repository.answers(value));
         } else if (url.pathname === '/api/repository/analyze') {
           send(response, 202, await repository.start(value, project.agent));
         } else if (url.pathname === '/api/repository/cancel') {
+          if (value.id && value.id !== repository.state().job?.id) throw new HttpError(409, 'Repository job changed. Read status before cancelling.');
           send(response, 200, repository.cancel());
         } else if (url.pathname === '/api/repository/review') {
           send(response, 200, await repository.review(value));
@@ -293,12 +307,15 @@ export async function startReview(options: { projectPath: string; port?: number;
         } else if (url.pathname === '/api/suites/save') {
           const catalog = await loadCatalog(project.catalog);
           const existing = catalog.suites.findIndex(suite => suite.id === value.suite?.id);
+          if (existing >= 0 && value.digest !== revisionDigest(catalog.suites[existing])) throw new HttpError(409, 'Suite changed. Reload its current revision.');
+          if (existing < 0 && value.digest) throw new HttpError(409, 'Suite no longer exists.');
           if (existing < 0) catalog.suites.push(value.suite); else catalog.suites[existing] = value.suite;
           await saveCatalog(project.catalog, parseCatalog(catalog)); send(response, 200, { ok: true });
         } else if (url.pathname === '/api/run') {
           if (active || schedulerBusy) throw new HttpError(409, 'A run is already in progress. Wait for cleanup before starting another.');
           const catalog = await loadCatalog(project.catalog);
           const tasks = selectTasks(catalog, { task: value.task, suite: value.suite });
+          tasks.forEach(task => assertConnectionContract(task, project.adapter.options.connection));
           if (!['independent-agent', 'scripted-harness'].includes(value.executionKind)) throw new Error('Choose an execution kind.');
           const harness = value.executionKind === 'scripted-harness';
           if (harness && !driverFactory) throw new Error('The scripted harness is only available for the bundled fixture.');
@@ -308,10 +325,11 @@ export async function startReview(options: { projectPath: string; port?: number;
           if (!['all', 'failures'].includes(retainVideo)) throw new Error('Choose all or failures for recording retention.');
           const adapter = workerAdapter(project);
           const id = randomUUID(), controller = new AbortController();
+          await jobs.start(id, value.task ?? value.suite);
           const done = runSuite({ project: project.name, selection: value.task ?? value.suite, tasks, adapter,
             ...(harness ? { driverFactory } : { agent: project.agent }), artifacts: project.artifacts, maxActions, timeoutMs, retainVideo, execution: project.execution, workerProject: project, signal: controller.signal })
-            .then(({ summary }) => { lastJob = { id, runId: summary.runId, status: summary.status }; })
-            .catch(error => { lastJob = { id, status: 'stopped', error: error instanceof Error ? error.message : 'Run failed.' }; })
+            .then(async ({ summary }) => { lastJob = { id, runId: summary.runId, status: summary.status }; await jobs.finish(id, { runId: summary.runId, status: summary.status, allPassed: summary.allPassed }); })
+            .catch(async error => { const message = error instanceof Error ? error.message : 'Run failed.'; lastJob = { id, status: 'stopped', error: message }; await jobs.finish(id, { status: 'stopped', allPassed: false, error: message }); })
             .finally(() => { active = undefined; });
           active = { id, controller, done, selection: value.task ?? value.suite, startedAt: new Date().toISOString() };
           send(response, 202, { id });

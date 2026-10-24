@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { loadCatalog, parseTask, saveCatalog, taskDigest } from './catalog.ts';
 import type { Task } from './catalog.ts';
 import { loadProject } from './project.ts';
-import { connectionIssues, connectionTaskDigest, createAdapter, parseConnection } from './connection.ts';
+import { connectionState, connectionIssues, connectionTaskDigest, createAdapter, parseConnection } from './connection.ts';
 import { writeJsonAtomic } from './storage.ts';
 import type { Connection } from './connection.ts';
 
@@ -14,11 +14,12 @@ export function assertConnectionContract(task: Task, raw: unknown) {
   if (task.setup.connectionDigest !== connectionTaskDigest(config, task)) issues.push('Complete and review the task connection at its current revision.');
   if (issues.length) throw new Error(issues.join('\n'));
 }
-export async function completeTaskContract(projectPath: string, value: { id: string; digest: string; data: unknown; role: string; startPath: string; outcomes: Connection['checks']; resolution: string }) {
+export async function completeTaskContract(projectPath: string, value: { id: string; digest: string; data: unknown; role: string; startPath: string; outcomes: Connection['checks']; resolution: string; projectDigest?: string }) {
   const project = await loadProject(projectPath), catalog = await loadCatalog(project.catalog), previous = catalog.tasks.find(t => t.id === value.id);
   if (!previous || taskDigest(previous) !== value.digest) throw new Error('Task changed. Reload its current contract.');
   if (typeof value.resolution !== 'string' || !value.resolution.trim()) throw new Error('Describe how prerequisites and assumptions are satisfied.');
   if (typeof value.startPath !== 'string' || !value.startPath.startsWith('/') || value.startPath.startsWith('//') || value.startPath.includes('\\')) throw new Error('Provide the application start path.');
+  if (value.projectDigest !== undefined && value.projectDigest !== (await connectionState(projectPath)).digest) throw new Error('Project changed. Reload the connection before completing the task.');
   const raw = JSON.parse(await readFile(projectPath, 'utf8'));
   const config = parseConnection(raw.adapter.options.connection);
   for (const check of previous.checks) { const rule = value.outcomes[check.id]; if (!rule) throw new Error(`Configure outcome ${check.id}.`); config.checks[`${previous.id}/${check.id}`] = rule; }

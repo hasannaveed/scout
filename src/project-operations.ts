@@ -1,8 +1,11 @@
+import { createHash } from 'node:crypto';
 import { appendFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { approveTask, loadCatalog, parseTask, saveCatalog, taskDigest } from './catalog.ts';
 import { loadProject } from './project.ts';
 import { assertConnectionContract } from './task-contracts.ts';
+
+export const revisionDigest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
 export class RevisionConflict extends Error { status = 409; }
 
