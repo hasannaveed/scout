@@ -8,6 +8,23 @@ Live Codex attempts and deterministic scripted harness checks are both available
 
 See [execution, exploration, and automation](docs/execution.md) for the new controls and their operating limits.
 
+## Use Scout from an agent
+
+Scout can complete its primary browser-testing workflow without opening the dashboard. Install the repository-local [Codex or Claude Code plugin](docs/plugins.md), or invoke the JSON CLI directly:
+
+```sh
+node src/scout.ts project show --project fixture/project.json
+node src/scout.ts catalog show --project fixture/project.json --task products.success
+node src/scout.ts run --project fixture/project.json --task products.success --harness --wait
+node src/scout.ts results --project fixture/project.json
+node src/scout.ts workbench --project fixture/project.json
+node src/scout.ts workbench stop --project fixture/project.json
+```
+
+The harness example makes no model calls. For live execution, omit `--harness` after checking provider readiness and reviewing the exact task and connection. The skill plans with repository context; the isolated Codex tester receives only its public goal/data and browser observations. Claude Code can orchestrate Scout but does not provide a Claude tester.
+
+The CLI starts or locates Scout's existing local coordinator. The optional workbench uses that same project's tasks, plans, jobs, findings and evidence. See [agent CLI and lifecycle](docs/agent-cli.md), [portable skill](integrations/scout/skills/scout/SKILL.md), and [verification and limitations](docs/agent-workflow-validation.md).
+
 ## Setup
 
 Use Node.js 24 or later. TypeScript runs through Node's built-in type stripping; `typecheck` checks types separately.

@@ -2,7 +2,7 @@ import { access, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
-import { approveTask, assertApproved, loadCatalog, saveCatalog, selectTasks, taskDigest } from './catalog.ts';
+import { assertApproved, loadCatalog, selectTasks, taskDigest } from './catalog.ts';
 import { workerAdapter, loadProject } from './project.ts';
 import { runSuite } from './suite.ts';
 import { checkCodexSetup } from './codex.ts';
@@ -10,7 +10,7 @@ import { assertConnectionContract } from './task-contracts.ts';
 import { runCI, writeCIReport } from './ci.ts';
 import type { GatePolicy } from './ci.ts';
 import { approveNativeDraft, generateNativeTests, readNativeDraft, runNativeTests } from './native-tests.ts';
-import { startWorkbench as startReview } from './workbench.ts';
+import { startWorkbench as startReview, ensureWorkbench, requestWorkbench } from './workbench.ts';
 import { discover } from './discovery.ts';
 import { scanRepository } from './repository.ts';
 import { analyzeRepository } from './repository-analysis.ts';
@@ -156,9 +156,8 @@ if (process.argv.includes('--json')) {
         if (operation === 'show') console.log(JSON.stringify({ task, currentDigest: taskDigest(task) }, null, 2));
         else {
           if (values.digest !== taskDigest(task)) throw new Error('Provide the current --digest shown by catalog show after reviewing the task.');
-          assertConnectionContract(task, project.adapter.options.connection);
-          catalog.tasks[catalog.tasks.indexOf(task)] = approveTask(task);
-          await saveCatalog(project.catalog, catalog); console.log(`Approved ${task.id} at ${values.digest}.`);
+          await requestWorkbench(await ensureWorkbench(values.project), 'tasks/approve', { id: task.id, digest: values.digest });
+          console.log(`Approved ${task.id} at ${values.digest}.`);
         }
       } else throw new Error(usage);
     } else if (command === 'doctor') {

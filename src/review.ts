@@ -66,7 +66,7 @@ async function file(request: IncomingMessage, response: ServerResponse, path: st
   stream.on('error', () => response.destroy()); response.on('close', () => stream.destroy()); stream.pipe(response);
 }
 
-export async function startReview(options: { projectPath: string; port?: number; driverFactory?: () => ScriptedDriver; repositoryAnalyzer?: typeof analyzeRepository; onShutdown?: () => void; onProjectChange?: (path: string) => Promise<void> }) {
+export async function startReview(options: { projectPath: string; port?: number; driverFactory?: () => ScriptedDriver; repositoryAnalyzer?: typeof analyzeRepository; suiteRunner?: typeof runSuite; onShutdown?: () => void; onProjectChange?: (path: string) => Promise<void> }) {
   let projectPath = resolve(options.projectPath);
   let driverFactory = options.driverFactory;
   const initial = await loadProject(projectPath);
@@ -208,6 +208,7 @@ export async function startReview(options: { projectPath: string; port?: number;
             send(response, 200, { entry });
           }
         } else if (url.pathname === '/api/repository/proposals' || url.pathname === '/api/repository/apply') {
+          if (repository.state().stale || repository.state().job?.status === 'running') throw new HttpError(409, 'Coverage plan changed. Finish reanalysis before applying proposals.');
           if (active || schedulerBusy) throw new HttpError(409, 'Wait for active work to finish.');
           const catalog = await loadCatalog(project.catalog), plan = repository.export();
           const proposals = catalogProposals(plan, repository.snapshot(), catalog);
@@ -326,7 +327,7 @@ export async function startReview(options: { projectPath: string; port?: number;
           const adapter = workerAdapter(project);
           const id = randomUUID(), controller = new AbortController();
           await jobs.start(id, value.task ?? value.suite);
-          const done = runSuite({ project: project.name, selection: value.task ?? value.suite, tasks, adapter,
+          const done = (options.suiteRunner ?? runSuite)({ project: project.name, selection: value.task ?? value.suite, tasks, adapter,
             ...(harness ? { driverFactory } : { agent: project.agent }), artifacts: project.artifacts, maxActions, timeoutMs, retainVideo, execution: project.execution, workerProject: project, signal: controller.signal })
             .then(async ({ summary }) => { lastJob = { id, runId: summary.runId, status: summary.status }; await jobs.finish(id, { runId: summary.runId, status: summary.status, allPassed: summary.allPassed }); })
             .catch(async error => { const message = error instanceof Error ? error.message : 'Run failed.'; lastJob = { id, status: 'stopped', error: message }; await jobs.finish(id, { status: 'stopped', allPassed: false, error: message }); })

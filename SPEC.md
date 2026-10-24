@@ -4,6 +4,8 @@ Status: the local-first build now includes task completion, bounded exploratory 
 
 The staged sections below preserve the original plan. Features labeled “later” in that plan are now implemented where listed in delivery-status.md; those historical stage boundaries do not override the owner's subsequent instruction to continue. Exploration uses finite reviewed cases/variants and fresh resets; it never reports a website-wide pass.
 
+The skill/plugin-driven local workflow is implemented as described in [agent CLI](docs/agent-cli.md). A portable planning/orchestration skill uses a JSON CLI over the existing local coordinator, shared persisted projects and isolated engine; the browser workbench is optional. Host packaging does not change the browser tester provider or its isolation.
+
 ## 1. Purpose
 
 Build an open-source tool that tests whether a user can complete a goal through a website's interface. Use repository knowledge to identify intended capabilities, then test those capabilities using an independent agent that receives no implementation knowledge.

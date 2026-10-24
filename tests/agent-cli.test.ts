@@ -100,3 +100,84 @@ test('failed and cancelled CLI jobs preserve evidence and never report pass', { 
     assert.ok(results.attempts.some((a: any) => a.result.lifecycle === 'cancelled'));
   } finally { await server.close(); }
 });
+
+test('ecommerce pilot drafts and approves a role-boundary goal, runs the shared engine and opens persisted evidence', { timeout: 45000 }, async () => {
+  const { loadCatalog } = await import('../src/catalog.ts');
+  const { loadProject, loadAdapter } = await import('../src/project.ts');
+  const { runSuite } = await import('../src/suite.ts');
+  const root = await mkdtemp(join(tmpdir(), 'scout-cli-commerce-')), projectPath = join(root, 'project.json');
+  const pilot = (await loadCatalog(resolve('demo/commerce/catalog.json'))).tasks.find(t => t.id === 'commerce.customer-permissions')!;
+  await writeFile(join(root, 'catalog.json'), JSON.stringify({ version: 1, tasks: [], suites: [] }));
+  await writeFile(projectPath, JSON.stringify({ version: 1, name: 'Commerce agent workflow', sourceRoot: resolve('demo/commerce'), catalog: './catalog.json', adapter: { module: resolve('demo/commerce/adapter.ts'), options: {} }, agent: { provider: 'codex' }, maxActions: 12, timeoutMs: 30000, retainVideo: 'all', artifacts: './artifacts' }));
+  const server = await startWorkbench({ projectPath, port: 0, driverFactory: scriptedProductDriver,
+    repositoryAnalyzer: (snapshot, config, options) => analyzeRepository(snapshot, config, { ...options, modelFactory: mockModel }),
+    // Trusted deterministic test seam; no CLI flag, provider, or browser-agent tool is added.
+    suiteRunner: async options => runSuite({ ...options, workerProject: undefined, adapter: await loadAdapter(await loadProject(projectPath)), driverFactory: () => async () => ({ type: 'finish', claim: 'completed' }) }),
+  });
+  const cli = async (...args: string[]) => (await agentCommand([...args, '--project', projectPath])).data as any;
+  const input = async (name: string, value: unknown) => { const path = join(root, name + '.json'); await writeFile(path, JSON.stringify(value)); return path; };
+  let browser;
+  try {
+    await cli('repository', 'scan'); await cli('repository', 'analyze', '--max-files', '8', '--wait');
+    const repo = await cli('repository', 'show');
+    const source = repo.snapshot.files.find((f: any) => f.id === repo.plan.recommendations[0].references[0].sourceId);
+    const task = { ...pilot, status: 'draft', approval: undefined, sources: [{ file: source.file, line: 1, fingerprint: source.fingerprint }] };
+    await cli('catalog', 'save', '--input', await input('task', { task }));
+    assert.equal((await cli('connection', 'show')).managed, false, 'Keep the reviewed pilot adapter and its private session/database checks.');
+    const current = await cli('catalog', 'show', '--task', pilot.id);
+    await cli('catalog', 'approve', '--task', pilot.id, '--digest', current.currentDigest);
+    const job = await cli('run', '--task', pilot.id, '--harness');
+    const finished = await agentCommand(['status', '--project', projectPath, '--id', job.id, '--wait']); assert.equal(finished.exitCode, 0);
+    const result = (await cli('results')).attempts[0]; assert.equal(result.result.executionKind, 'scripted-harness'); assert.equal(result.result.verdict, 'pass');
+    assert.ok(result.result.checks.every((c: any) => c.status === 'satisfied')); assert.ok(result.screenshots.length && result.video);
+    const brief = JSON.parse(await readFile(join(result.directory, 'brief.json'), 'utf8'));
+    assert.deepEqual(Object.keys(brief).sort(), ['data', 'goal', 'startUrl']); assert.ok(!JSON.stringify(brief).includes('fingerprint'));
+    browser = await chromium.launch(); const page = await browser.newPage(); await page.goto((await cli('workbench', '--key', result.key)).url);
+    await page.getByRole('heading', { name: 'Execution evidence', exact: true }).waitFor(); await page.locator('#evidence-stage img').waitFor();
+  } finally { await browser?.close(); await server.close(); }
+});
+
+test('CLI configures and exercises ecommerce HTTP connections and rejects changed project/task revisions', { timeout: 30000 }, async () => {
+  const { startCommerce } = await import('../demo/commerce/server.ts');
+  const { initProject } = await import('../src/init.ts');
+  const root = await mkdtemp(join(tmpdir(), 'scout-cli-connection-')), projectPath = await initProject(join(root, 'project'));
+  const app = await startCommerce({ directory: join(root, 'app'), testMode: true });
+  const server = await startWorkbench({ projectPath, port: 0 });
+  const cli = async (...args: string[]) => (await agentCommand([...args, '--project', projectPath])).data as any;
+  const input = async (name: string, value: unknown) => { const path = join(root, name + '.json'); await writeFile(path, JSON.stringify(value)); return path; };
+  try {
+    const initial = await cli('connection', 'show');
+    const config = { version: 1, baseUrl: app.url, allowedOrigins: [], roles: { guest: {} }, isolation: 'per-attempt', setup: [{ path: '/test/namespaces', method: 'POST', body: { id: '{{attemptId}}' } }], cleanup: [{ path: '/test/namespaces/{{attemptId}}', method: 'DELETE' }], checks: {} };
+    await cli('connection', 'save', '--input', await input('config', { config, digest: initial.digest }));
+    const task = (await cli('catalog', 'show', '--task', 'example.goal')).task;
+    const connection = await cli('connection', 'show');
+    const completed = await cli('connection', 'complete', '--input', await input('complete', { id: task.id, digest: task.digest, projectDigest: connection.digest, data: {}, role: 'guest', startPath: '/t/{{attemptId}}/', outcomes: { outcome: { path: '/test/state/{{attemptId}}', field: 'orders', equals: 0 } }, resolution: 'The pilot supplies an isolated namespace and read-only order count; this exercises baseline readiness only.' }));
+    await assert.rejects(cli('connection', 'save', '--input', await input('stale', { config, digest: initial.digest })), /changed/);
+    await assert.rejects(cli('connection', 'complete', '--input', await input('stale-complete', { id: task.id, digest: (await cli('catalog', 'show', '--task', task.id)).currentDigest, projectDigest: connection.digest, data: {}, role: 'guest', startPath: '/', outcomes: {}, resolution: 'Old project settings' })), /changed/);
+    const show = await cli('catalog', 'show', '--task', task.id);
+    await cli('catalog', 'approve', '--task', task.id, '--digest', show.currentDigest);
+    const exercise = await cli('connection', 'exercise', '--input', await input('exercise', { id: completed.task.id }));
+    assert.equal(exercise.ready, true); assert.equal(exercise.cleanup, 'completed'); assert.match(exercise.note, /No browser task ran/);
+    const now = await cli('connection', 'show'); const changed = { ...now.config, allowedOrigins: [...now.config.allowedOrigins, 'http://localhost:3000'] };
+    await cli('connection', 'save', '--input', await input('changed', { config: changed, digest: now.digest }));
+    await assert.rejects(cli('catalog', 'approve', '--task', task.id, '--digest', show.currentDigest), /changed|connection/i);
+    await assert.rejects(cli('run', '--task', task.id), /changed|connection/i);
+  } finally { await server.close(); await app.close(); }
+});
+
+test('clarification saves cannot clear stale source evidence and re-scans cannot clear unanswered context changes', { timeout: 15000 }, async () => {
+  const { root, projectPath } = await workspace();
+  const server = await startWorkbench({ projectPath, port: 0, repositoryAnalyzer: (snapshot, config, options) => analyzeRepository(snapshot, config, { ...options, modelFactory: mockModel }) });
+  const cli = async (...args: string[]) => (await agentCommand([...args, '--project', projectPath])).data as any;
+  try {
+    await cli('repository', 'scan'); await cli('repository', 'analyze', '--wait');
+    await writeFile(join(root, 'source', 'page.html'), '<form><button>Changed save</button></form>'); await cli('repository', 'scan');
+    const repo = await cli('repository', 'show'); assert.equal(repo.stale, true);
+    const answers = join(root, 'answers.txt'); await writeFile(answers, repo.answers);
+    const unchanged = await cli('repository', 'answers', '--revision', repo.revision, '--answers-file', answers); assert.equal(unchanged.stale, true);
+    await cli('repository', 'analyze', '--wait'); const fresh = await cli('repository', 'show'); assert.equal(fresh.stale, false);
+    await writeFile(answers, 'Changed owner context'); await cli('repository', 'answers', '--revision', fresh.revision, '--answers-file', answers);
+    await cli('repository', 'scan'); assert.equal((await cli('repository', 'show')).stale, true);
+    await assert.rejects(cli('repository', 'proposals'), /changed/i);
+  } finally { await server.close(); }
+});

@@ -33,13 +33,13 @@ export async function createRepositoryReview(meta: string, defaultRoot: string, 
     async scan(directory: string) {
       idle(); const snapshot = await scanRepository(directory, AbortSignal.timeout(60000));
       if (saved.snapshot && saved.snapshot.root !== snapshot.root) { await archive(); saved = { snapshot, history: saved.history }; }
-      else { const baseline = saved.planSnapshot ?? saved.snapshot; if (baseline) saved.changes = sourceChanges(baseline, snapshot); saved.planSnapshot ??= saved.snapshot; saved.snapshot = snapshot; saved.stale = Boolean(saved.plan && saved.plan.repositoryFingerprint !== snapshot.fingerprint); }
+      else { const baseline = saved.planSnapshot ?? saved.snapshot; if (baseline) saved.changes = sourceChanges(baseline, snapshot); saved.planSnapshot ??= saved.snapshot; saved.snapshot = snapshot; saved.stale = Boolean(saved.plan && (saved.plan.repositoryFingerprint !== snapshot.fingerprint || saved.plan.answers !== (saved.answers ?? ''))); }
       await persist(); return this.state();
     },
     async answers(value: { answers: string; revision: string }) {
       idle(); if (value.revision !== revision()) throw new Error('Repository review changed. Reload before saving answers.');
       if (typeof value.answers !== 'string' || value.answers.length > 12000) throw new Error('Use at most 12,000 characters for answers.');
-      saved.answers = value.answers; saved.stale = Boolean(saved.plan && saved.plan.answers !== value.answers); await persist(); return this.state();
+      saved.answers = value.answers; saved.stale = Boolean(saved.plan && (saved.plan.repositoryFingerprint !== saved.snapshot?.fingerprint || saved.plan.answers !== value.answers)); await persist(); return this.state();
     },
     async start(value: { focus?: string; answers?: string; maxFiles?: number; full?: boolean; revision?: string }, agent: CodexConfig) {
       idle(); if (value.revision !== undefined && value.revision !== revision()) throw new Error('Repository review changed. Reload before analysis.');
@@ -76,7 +76,7 @@ export async function createRepositoryReview(meta: string, defaultRoot: string, 
       recommendation.disposition = value.disposition as typeof recommendation.disposition; await persist(); return { ok: true };
     },
     async workspace(value: { planId: string; name: string; baseUrl: string; recommendationIds: string[] }, agent: CodexConfig) {
-      idle(); if (!saved.snapshot || !saved.plan || saved.plan.id !== value.planId) throw new Error('Analyze and review the current repository first.');
+      idle(); if (saved.stale || !saved.snapshot || !saved.plan || saved.plan.id !== value.planId) throw new Error('Analyze and review the current repository first.');
       const parent = join(meta, 'workspaces'); await mkdir(parent, { recursive: true });
       const result = await createRepositoryWorkspace(join(parent, randomUUID()), saved.snapshot, saved.plan, { ...value, agent });
       saved.workspace = result; await persist(); return result;

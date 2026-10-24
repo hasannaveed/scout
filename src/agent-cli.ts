@@ -90,7 +90,10 @@ export async function agentCommand(args: string[]): Promise<{ data: unknown; exi
   if (command === 'connection') {
     if (operation === 'show') return { data: (await state()).connection };
     if (operation === 'validate') { const value = v.input ? await input() : { config: (await state()).connection.config }; const data = await api('connection/validate', value); return { data, exitCode: data.ready ? 0 : 1 }; }
-    return { data: await api(operation === 'complete' ? 'contracts/save' : operation === 'exercise' ? 'contracts/exercise' : 'connection/save', await input()) };
+    const value = await input();
+    if (operation === 'complete' && !value.projectDigest) throw new Error('Provide projectDigest from connection show in the completed contract.');
+    const data = await api(operation === 'complete' ? 'contracts/save' : operation === 'exercise' ? 'contracts/exercise' : 'connection/save', value);
+    return { data, exitCode: operation === 'exercise' && !data.ready ? 1 : 0 };
   }
   if (command === 'run') { const result = await api('run', { task: v.task, suite: v.suite, executionKind: v.harness ? 'scripted-harness' : 'independent-agent' }); return v.wait ? waitFor(result.id) : { data: result }; }
   if (command === 'status') {

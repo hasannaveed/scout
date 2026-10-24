@@ -40,7 +40,7 @@ npm run cli -- repository analyze --project fixture/project.json \
   --answers-file /path/to/clarifications.txt --output /tmp/coverage-plan.json
 ```
 
-The CLI accepts an initial budget from 8 to 160 files. `--focus`, `--answers-file`, and `--output` are optional. Without `--output`, results are printed as JSON. CLI analysis exports a standalone plan; the UI manages its own persisted plan and draft-workspace workflow.
+The CLI accepts an initial budget from 8 to 160 files. `--focus`, `--answers-file`, and `--output` are optional. Without `--output`, results are printed as JSON. The legacy CLI analysis exports a standalone plan. The agent interface (`node src/scout.ts repository ...`, or `src/main.ts ... --json`) uses the same persisted plans, answers, jobs, dispositions and draft workflow as the UI; see [agent CLI](agent-cli.md).
 
 Quick UI-label discovery remains available in a collapsed section on Discovery for compatibility. It is a separate lightweight scanner for the current project.
 

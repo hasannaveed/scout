@@ -53,3 +53,7 @@ See [execution operations](execution.md) for approved exploration scopes, adapti
 ## Project library
 
 Open **Projects** (or the workspace name) to open an existing project.json or create a new draft directory. Generated repository workspaces are registered automatically and have an **Open workspace** button. Switching keeps the same local server URL, changes the active catalog/settings/history, and rotates the mutation token. Active execution, cleanup, or repository analysis blocks switching. Inactive project schedules do not run in this server. Removing a library entry does not delete project files. The library persists alongside the original review workspace's metadata.
+
+## Conversation handoff
+
+Use `node src/scout.ts workbench --project <project.json> --task <id>`, `--run <id>`, or `--key <attempt-key> [--event <event-id>]` to obtain the exact local view. `--open` launches it. The agent CLI uses the same coordinator and files; refresh sees CLI changes, and current revision digests protect edits from either surface. See [agent CLI](agent-cli.md).
