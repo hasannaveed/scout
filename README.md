@@ -127,7 +127,7 @@ Press Ctrl+C to cancel. A cancellation never passes, and available recordings ar
 
 ## Run an independent Codex agent
 
-The initial adapter supports Linux with `bubblewrap` (`bwrap`), Codex CLI **0.153.4, 0.154.0, 0.156.1, or 0.160.0**, and existing file-backed Codex authentication. Run `codex login` in your normal environment if needed. This adapter reads authentication without changing your user configuration or persisting task conversations into your Codex history. If authentication needs refreshing and the read-only credential mount prevents it, refresh the login outside the runner.
+The initial adapter supports Linux with `bubblewrap` (`bwrap`), Codex CLI **0.153.4, 0.154.0, 0.156.1, 0.160.0, or 0.164.0**, and existing file-backed Codex authentication. Run `codex login` in your normal environment if needed. This adapter reads authentication without changing your user configuration or persisting task conversations into your Codex history. If authentication needs refreshing and the read-only credential mount prevents it, refresh the login outside the runner.
 
 ```sh
 npm run cli -- doctor --project fixture/project.json

@@ -44,7 +44,7 @@ The service descriptor, owner claim, log and browser-job journal live under `<ar
 
 ## Provider and host boundaries
 
-Scout's browser tester still requires the existing Linux/bubblewrap Codex engine, file-backed authentication and a validated Codex version (currently 0.153.4, 0.154.0, 0.156.1 or 0.160.0). `doctor --agent` checks compatibility and isolated startup without paid calls. A newer coding-agent host can orchestrate Scout but does not automatically become a supported isolated tester version. No fallback to the coding agent's shell, browser tools, source context, custom skills or plugins is allowed.
+Scout's browser tester still requires the existing Linux/bubblewrap Codex engine, file-backed authentication and a validated Codex version (currently 0.153.4, 0.154.0, 0.156.1, 0.160.0 or 0.164.0). `doctor --agent` checks compatibility and isolated startup without paid calls. A newer coding-agent host can orchestrate Scout but does not automatically become a supported isolated tester version. No fallback to the coding agent's shell, browser tools, source context, custom skills or plugins is allowed.
 
 Claude Code packages the same planning/orchestration skill; it does not supply a Claude-powered tester. Live analysis sends selected source to the configured Codex account, and live browser testing sends the public brief and screenshots. Coordination and saved state remain local. Installing a plugin alone does not supply the CLI, browser binaries, authentication or app-specific setup.
 
