@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { RevisionConflict, saveTaskRevision } from './project-operations.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createReadStream } from 'node:fs';
 import { access, appendFile, mkdir, readFile, readdir, stat } from 'node:fs/promises';
@@ -288,24 +289,7 @@ export async function startReview(options: { projectPath: string; port?: number;
           await appendFile(join(meta, 'clips.jsonl'), JSON.stringify({ at: new Date().toISOString(), attemptId: result.attemptId, file: name, ...interval }) + '\n');
           send(response, 201, { path: `/artifacts/${key}/${name}`, ...interval });
         } else if (url.pathname === '/api/tasks/save' || url.pathname === '/api/tasks/approve') {
-          const catalog = await loadCatalog(project.catalog);
-          const taskId = url.pathname.endsWith('approve') ? value.id : value.task?.id;
-          const previous = catalog.tasks.find(task => task.id === taskId);
-          if (previous && value.digest !== taskDigest(previous)) throw new HttpError(409, 'This task changed. Reload and review its latest version.');
-          if (!previous && value.digest) throw new HttpError(409, 'This task no longer exists.');
-          let task;
-          if (url.pathname.endsWith('approve')) {
-            if (!previous) throw new HttpError(404, 'Task not found.');
-            assertConnectionContract(previous, project.adapter.options.connection);
-            task = approveTask(previous);
-          } else {
-            task = parseTask(value.task);
-            if (task.status === 'approved') task.status = 'needs_review';
-            delete task.approval;
-          }
-          if (previous) catalog.tasks[catalog.tasks.indexOf(previous)] = task; else catalog.tasks.push(task);
-          await appendFile(join(meta, 'revisions.jsonl'), JSON.stringify({ at: new Date().toISOString(), action: url.pathname.endsWith('approve') ? 'approved' : 'saved', task, previous }) + '\n');
-          await saveCatalog(project.catalog, catalog); send(response, 200, { task });
+          send(response, 200, await saveTaskRevision(projectPath, value, url.pathname.endsWith('approve')));
         } else if (url.pathname === '/api/suites/save') {
           const catalog = await loadCatalog(project.catalog);
           const existing = catalog.suites.findIndex(suite => suite.id === value.suite?.id);
@@ -384,7 +368,7 @@ export async function startReview(options: { projectPath: string; port?: number;
         } else throw new HttpError(404, 'Action not found.');
       });
     } catch (error) {
-      if (!response.headersSent) send(response, error instanceof HttpError ? error.status : (error as NodeJS.ErrnoException).code === 'ENOENT' ? 404 : 400,
+      if (!response.headersSent) send(response, error instanceof HttpError || error instanceof RevisionConflict ? error.status : (error as NodeJS.ErrnoException).code === 'ENOENT' ? 404 : 400,
         { error: error instanceof Error ? error.message : 'Request failed.' });
       else response.end();
     }
