@@ -1,0 +1,17 @@
+{
+  "name": "scout",
+  "version": "0.1.0",
+  "description": "Plan and run isolated local browser tests with Scout.",
+  "author": {
+    "name": "hasannaveed",
+    "email": "hasannaveed47@gmail.com"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Scout",
+    "shortDescription": "Reviewed local browser testing",
+    "defaultPrompt": [
+      "Use Scout to plan browser tests for this repository."
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "scout-local",
+  "interface": {
+    "displayName": "Scout local development"
+  },
+  "plugins": [
+    {
+      "name": "scout",
+      "source": {
+        "source": "local",
+        "path": "./scout"
+      }
+    }
+  ]
+}

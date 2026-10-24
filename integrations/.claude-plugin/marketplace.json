@@ -1,0 +1,17 @@
+{
+  "name": "scout-local",
+  "owner": {
+    "name": "hasannaveed",
+    "email": "hasannaveed47@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "scout",
+      "source": "./scout",
+      "description": "Plan and run isolated local browser tests with Scout."
+    }
+  ],
+  "metadata": {
+    "description": "Local Scout development packages."
+  }
+}
